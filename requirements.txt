@@ -1,0 +1,9 @@
+# Lietotnes Python atkarības (versijas fiksētas - PKV 3. nod.)
+Flask==3.1.3
+SQLAlchemy==2.0.58
+PyMySQL[rsa]==1.2.4
+gunicorn==27.0.1
+whitenoise==6.12.0
+bcrypt==5.0.0
+email-validator==2.4.0
+requests==2.34.2

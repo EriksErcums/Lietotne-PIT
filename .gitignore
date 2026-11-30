@@ -1,0 +1,21 @@
+# Slepenie dati (PKV 2. nod.)
+.env
+
+# Darbības dati (nav KV)
+storage/*
+!storage/.gitkeep
+!storage/preces/
+storage/preces/*
+!storage/preces/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store

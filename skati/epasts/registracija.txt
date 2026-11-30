@@ -1,0 +1,10 @@
+Temats: Laipni lūdzam interneta veikalā Lietotne!
+Sveiki, $vards!
+
+Jūsu konts interneta veikalā "Lietotne" ir veiksmīgi izveidots.
+Pieslēgšanās e-pasts: $epasts
+
+Ja kontu neesat reģistrējis Jūs, lūdzu, sazinieties ar mums.
+
+Ar cieņu,
+Lietotne

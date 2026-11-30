@@ -1,0 +1,75 @@
+# Interneta veikals "Lietotne" - izvietošana (PPA 2.3., PPS 3.2.6.)
+# Palaišana:  cp .env.example .env  (aizpildīt paroles)  &&  docker compose up -d --build
+# Apturēšana: docker compose down      (dati saglabājas volume)
+#             docker compose down -v   (dzēš arī DB un preču attēlus!)
+
+name: lietotne
+
+services:
+  lietotne:
+    build: .
+    env_file: .env
+    environment:
+      DB_HOST: db
+      DB_NOSAUKUMS: lietotne
+      DB_LIETOTAJS: lietotne
+      DB_PAROLE: ${MYSQL_PASSWORD}
+      SMTP_HOST: epasts
+      SMTP_PORT: "1025"
+      APMAKSAS_API_ADRESE: http://imitacija:8001
+      STORAGE_DIREKTORIJA: /srv/lietotne/storage
+    ports:
+      - "127.0.0.1:8000:8000"   # publisko HTTPS nodrošina ārējs starpnieks
+    volumes:
+      - storage:/srv/lietotne/storage
+    depends_on:
+      db:
+        condition: service_healthy
+      epasts:
+        condition: service_started
+    restart: unless-stopped
+
+  db:
+    image: mysql:8.0
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --default-time-zone=+00:00
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: lietotne
+      MYSQL_USER: lietotne          # tiesības samazina /sql/init.sql
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - db_dati:/var/lib/mysql
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
+    # 3306 netiek publicēts - DB pieejama tikai Docker iekšējā tīklā
+    healthcheck:
+      # 127.0.0.1 (TCP), nevis socket: inicializācijas laikā TCP vēl nav pieejams,
+      # tāpēc lietotne nestartē, kamēr init.sql nav izpildīts
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    restart: unless-stopped
+
+  epasts:
+    image: axllent/mailpit:v1.20.0
+    ports:
+      - "127.0.0.1:8025:8025"   # tīmekļa saskarne tikai lokāli; SMTP 1025 tikai iekšējā tīklā
+    restart: unless-stopped
+
+  imitacija:
+    build: ./imitacija
+    environment:
+      HMAC_ATSLEGA: ${HMAC_ATSLEGA}
+      IMITACIJA_PUBLISKA_ADRESE: ${IMITACIJA_PUBLISKA_ADRESE:-http://localhost:8001}
+      LIETOTNES_IEKSEJA_ADRESE: http://lietotne:8000
+    ports:
+      - "127.0.0.1:8001:8001"   # testētāja pārlūks atver apmaksas lapu
+    restart: unless-stopped
+
+volumes:
+  db_dati:
+  storage:

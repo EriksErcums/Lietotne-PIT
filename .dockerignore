@@ -1,0 +1,7 @@
+.git
+.env
+storage
+docs
+imitacija
+**/__pycache__
+*.pyc
