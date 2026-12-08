@@ -1,0 +1,11 @@
+Temats: Pasūtījums $numurs ir ceļā
+Sveiki, $vards!
+
+Jūsu pasūtījums $numurs ir nodots piegādei ($piegades_veids) un ir ceļā uz adresi:
+$adrese
+
+Kad pasūtījumu saņemsiet, lūdzu, atzīmējiet to pasūtījuma lapā:
+$saite
+
+Ar cieņu,
+Lietotne

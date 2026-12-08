@@ -1,0 +1,37 @@
+<!doctype html>
+{# Administrēšanas logu kopīgā shēma: kreisajā pusē pastāvīga izvēlne (PPA 4.1.) #}
+<html lang="lv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_zetons }}">
+  <title>{% block virsraksts %}Administrēšana{% endblock %} · Lietotne admin</title>
+  <link rel="stylesheet" href="/static/css/stils.css">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <script src="/static/js/lietotne.js" defer></script>
+</head>
+<body class="admin">
+  <a class="izlaist" href="#saturs">Pāriet uz saturu</a>
+  <div class="admin__izkartojums">
+    <aside class="admin__izvelne">
+      <a class="logo" href="/admin">
+        <span class="logo__zime" aria-hidden="true">L</span><span class="logo__teksts">Lietotne <small>admin</small></span>
+      </a>
+      <nav aria-label="Administrēšana">
+        <a href="/admin" {% if request.path == '/admin' %}aria-current="page"{% endif %}>Kopsavilkums</a>
+        <a href="/admin/preces" {% if request.path.startswith('/admin/preces') %}aria-current="page"{% endif %}>Preces</a>
+      </nav>
+      <div class="admin__apaksa">
+        <p class="maza-piezime">{{ lietotajs.vards }} {{ lietotajs.uzvards }}</p>
+        <a href="/">Uz veikalu</a>
+        <a href="/konts#parole">Paroles maiņa</a>
+        <button type="button" class="saite-poga" data-atslegties>Iziet</button>
+      </div>
+    </aside>
+    <main id="saturs" class="admin__saturs">
+      {% block saturs %}{% endblock %}
+    </main>
+  </div>
+  <div class="pazinojumi" data-pazinojumi aria-live="polite"></div>
+</body>
+</html>

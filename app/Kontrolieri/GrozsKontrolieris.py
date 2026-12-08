@@ -3,7 +3,7 @@
 Grozs tiek glabāts DB: pieslēgtam pircējam pēc lietotaja_id,
 nereģistrētam lietotājam pēc sesijas_id.
 """
-from flask import Blueprint, g, jsonify
+from flask import Blueprint, g, jsonify, render_template
 from sqlalchemy import delete, select, update
 
 from app.db import Sesija
@@ -36,6 +36,15 @@ def _parsniedz(prece: Prece, kopejais: int):
 
 
 class GrozsKontrolieris:
+    # ------------------------------------------------------------ L04 (HTML)
+    @staticmethod
+    def lapaGrozs():
+        lietotaja_id, sesijas_id = _identifikators()
+        with Sesija() as s:
+            grozs = GrozaIeraksts.saturs(s, lietotaja_id, sesijas_id)
+        return render_template("grozs.html", grozs=grozs)
+
+    # ------------------------------------------------------------ API
     @staticmethod
     def saturs():
         lietotaja_id, sesijas_id = _identifikators()
@@ -138,3 +147,6 @@ bp.add_url_rule("", view_func=GrozsKontrolieris.saturs, methods=["GET"])
 bp.add_url_rule("", view_func=GrozsKontrolieris.pievienot, methods=["POST"])
 bp.add_url_rule("/<kods>", view_func=GrozsKontrolieris.mainit, methods=["PATCH"])
 bp.add_url_rule("/<kods>", view_func=GrozsKontrolieris.nonemt, methods=["DELETE"])
+
+lapas = Blueprint("grozs_lapas", __name__)
+lapas.add_url_rule("/grozs", view_func=GrozsKontrolieris.lapaGrozs, methods=["GET"])

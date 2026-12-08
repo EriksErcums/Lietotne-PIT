@@ -1,4 +1,4 @@
-"""API dūmu tests (B3 testēšanas bibliotēka) pirmajai backend iterācijai.
+"""API un lapu dūmu tests (B3 testēšanas bibliotēka).
 
 Prasa tukšu DB ar /sql/init.sql un /testi/demo_dati.sql.
 Palaišana konteinerā (DB tiek mainīta - tikai izstrādes vidē!):
@@ -110,7 +110,69 @@ def main() -> int:
     g = k.get("/api/grozs", base_url=B).get_json()["grozs"]
     parbaude("sesijas grozs apvienots ar pircēja grozu", g["rindas"][0]["kods"] == "TEL-002" and g["precu_skaits"] == 3)
     parbaude("/api/lietotaji/es pēc pieslēgšanās", k.get("/api/lietotaji/es", base_url=B).get_json()["lietotajs"]["epasts"] == epasts)
+
+    print("P1.3 datu labošana")
+    r = k.patch("/api/lietotaji/es", base_url=B, headers=h, json={**pareizi, "adrese_pilseta": "Rīga", "talrunis": "123"})
+    parbaude("nekorekts tālrunis -> 422", r.status_code == 422 and "talrunis" in r.get_json()["kludas"])
+    r = k.patch("/api/lietotaji/es", base_url=B, headers=h, json={**pareizi, "adrese_pilseta": "Rīga"})
+    parbaude("datu labošana -> 200", r.status_code == 200 and r.get_json()["lietotajs"]["adrese_pilseta"] == "Rīga")
+
+    print("HTML logi (L01-L06, L11)")
+    for cels, kods in (("/", 200), ("/preces?kategorija=1", 200), ("/prece/TEL-001", 200),
+                       ("/grozs", 200), ("/konts", 200), ("/prece/NAV-TADA", 404), ("/preces?q=a", 400)):
+        r = k.get(cels, base_url=B)
+        parbaude(f"GET {cels} -> {kods} HTML", r.status_code == kods and r.mimetype == "text/html")
+    r = k.get("/", base_url=B)
+    parbaude("CSP galvene HTML lapām", "script-src 'self'" in r.headers.get("Content-Security-Policy", ""))
+    parbaude("CSRF žetons lapas meta tagā", b'name="csrf-token" content="' + h["X-CSRF-Token"].encode() + b'"' in r.data)
+    parbaude("galvenē groza skaits 3", b'data-groza-skaits aria-label="preces groz' in r.data and b">3</span>" in r.data)
+    r = k.get("/prece/TEL-001", base_url=B)
+    parbaude("cena ar PVN formātā 398,09 EUR", "398,09 EUR" in r.get_data(as_text=True))
+
+    print("P4.1 / P4.2 pasūtījumi, P5.2 apmaksas galapunkts")
+    r = k.post("/api/pasutijumi", base_url=B, headers=h, json={"piegades_veida_id": 1})
+    parbaude("pasūtījums bez obligātajiem laukiem -> 422",
+             r.status_code == 422 and {"sanemejs", "talrunis", "adrese_indekss", "apmaksas_veids"} <= set(r.get_json()["kludas"]))
+    pasutijuma_dati = {"piegades_veida_id": 2, "sanemejs": "Jānis Bērziņš", "talrunis": "+37126123456",
+                       "adrese_iela": "Liela iela 1-2", "adrese_pilseta": "Liepāja", "adrese_indekss": "LV-3401",
+                       "apmaksas_veids": "karte"}
+    r = k.post("/api/pasutijumi", base_url=B, headers=h, json=pasutijuma_dati)
+    numurs = (r.get_json() or {}).get("numurs", "")
+    parbaude("pasūtījums izveidots, numurs GGGG-NNNNNN",
+             r.status_code == 201 and len(numurs) == 11 and numurs[4] == "-")
+    parbaude("pēc pasūtījuma grozs tukšs", k.get("/api/grozs", base_url=B).get_json()["grozs"]["rindas"] == [])
+    parbaude("tukšs grozs -> 409", k.post("/api/pasutijumi", base_url=B, headers=h, json=pasutijuma_dati).status_code == 409)
+    r = k.get(f"/pasutijums/{numurs}", base_url=B)
+    parbaude("L12 pasūtījuma detaļas -> 200", r.status_code == 200 and numurs in r.get_data(as_text=True))
+    citi = klients()
+    parbaude("cits lietotājs neredz pasūtījumu", citi.get(f"/pasutijums/{numurs}", base_url=B).status_code == 302)
+    r = k.post("/api/apmaksa/rezultats", base_url=B, json={"order_id": numurs, "payment_id": "X",
+                                                           "status": "success", "amount": "1", "signature": "0" * 64})
+    parbaude("apmaksas rezultāts ar nederīgu parakstu -> 400", r.status_code == 400)
+    r = k.post(f"/api/pasutijumi/{numurs}/atcelt", base_url=B, headers=h)
+    parbaude("pasūtījuma atcelšana -> 200", r.status_code == 200)
+    parbaude("atkārtota atcelšana -> 409", k.post(f"/api/pasutijumi/{numurs}/atcelt", base_url=B, headers=h).status_code == 409)
+    parbaude("saņemšana atceltam -> 409", k.post(f"/api/pasutijumi/{numurs}/sanemts", base_url=B, headers=h).status_code == 409)
+    r = k.get("/konts", base_url=B)
+    parbaude("pasūtījums redzams vēsturē L11", numurs in r.get_data(as_text=True))
+    parbaude("pircējs nevar izmantot admin API -> 403",
+             k.post("/api/admin/preces", base_url=B, headers=h, data={"kods": "X"}).status_code == 403)
+    parbaude("pircējam admin lapa -> 403", k.get("/admin/preces", base_url=B).status_code == 403)
+
+    print("P1.5 paroles atjaunošana")
+    r1 = k.post("/api/lietotaji/parole/atjaunot", base_url=B, headers=h, json={"epasts": epasts})
+    r2 = k.post("/api/lietotaji/parole/atjaunot", base_url=B, headers=h, json={"epasts": "nav.tads@example.com"})
+    parbaude("vienāda atbilde esošam un neesošam e-pastam",
+             r1.status_code == r2.status_code == 200 and r1.get_json() == r2.get_json())
+    r = k.post("/api/lietotaji/parole/jauna", base_url=B, headers=h,
+               json={"zetons": "a" * 64, "parole": "Jauna1234", "parole2": "Jauna1234"})
+    parbaude("nederīgs žetons -> 400", r.status_code == 400)
+    parbaude("L07 nederīga saite -> 400", k.get("/parole/jauna?zetons=abc", base_url=B).status_code == 400)
+
     k.post("/api/lietotaji/atslegties", base_url=B, headers=h)
+    r = k.get("/konts", base_url=B)
+    parbaude("/konts bez sesijas -> pāradresācija uz L05",
+             r.status_code == 302 and "/pieslegties?atpakal=/konts" in r.headers["Location"])
     parbaude("pēc atslēgšanās grozs tukšs", k.get("/api/grozs", base_url=B).get_json()["grozs"]["rindas"] == [])
 
     print("P1.2 konta bloķēšana pēc 5 mēģinājumiem")

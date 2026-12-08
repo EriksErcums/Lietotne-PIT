@@ -1,0 +1,10 @@
+Temats: Apmaksa saņemta - pasūtījums $numurs
+Sveiki, $vards!
+
+Esam saņēmuši apmaksu $kopsumma par pasūtījumu $numurs.
+Pasūtījumu sagatavosim un nodosim piegādei. Kad tas būs ceļā, Jūs saņemsiet paziņojumu.
+
+$saite
+
+Ar cieņu,
+Lietotne

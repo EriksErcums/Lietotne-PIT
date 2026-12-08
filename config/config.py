@@ -70,11 +70,18 @@ class Config:
     # --- Ārējās sistēmas (M5, M6; PPA 4.4.) ---
     HMAC_ATSLEGA = os.environ.get("HMAC_ATSLEGA", "")
     APMAKSAS_API_ADRESE = os.environ.get("APMAKSAS_API_ADRESE", "http://imitacija:8001")
-    VEIKALA_PUBLISKA_ADRESE = os.environ.get("VEIKALA_PUBLISKA_ADRESE", "http://localhost:8000")
+    # Adrese, ko atver pircēja pārlūks (atgriešanās no apmaksas, saites e-pastos)
+    VEIKALA_PUBLISKA_ADRESE = os.environ.get("VEIKALA_PUBLISKA_ADRESE", "http://localhost:8000").rstrip("/")
+    # Adrese, uz kuru ārējās sistēmas sūta paziņojumus (Docker iekšējā tīklā - http://lietotne:8000)
+    VEIKALA_PAZINOJUMU_ADRESE = os.environ.get("VEIKALA_PAZINOJUMU_ADRESE", "http://lietotne:8000").rstrip("/")
     AREJAS_SISTEMAS_TAIMAUTS = 10  # sekundes (PPS 4.3.)
+
+    # --- K4 plānotājs ---
+    PLANOTAJA_INTERVALS = int(os.environ.get("PLANOTAJA_INTERVALS", "300"))  # sekundes (PPA 2.1.13.)
 
     # --- Faili ---
     STORAGE_DIREKTORIJA = os.environ.get("STORAGE_DIREKTORIJA", "/srv/lietotne/storage")
+    MAX_CONTENT_LENGTH = 3 * 1024 * 1024  # pieprasījuma ķermenis; attēlam pašam - 2 MB (P7.1)
 
     @classmethod
     def parbaudit(cls) -> None:

@@ -1,0 +1,53 @@
+{# L01 Sākumlapa (PPA 35. tabula): kategoriju izvēlne, meklēšana, preču kartītes #}
+{% extends "pamata.html" %}
+{% from "_makro.html" import preces_kartite %}
+{% block virsraksts %}Sākumlapa{% endblock %}
+
+{% block saturs %}
+<section class="ievads">
+  <div class="ievads__teksts">
+    <h1>Viss nepieciešamais vienuviet</h1>
+    <p>Izvēlieties kategoriju vai meklējiet preci pēc nosaukuma. Cenas norādītas ar PVN,
+       preces grozā varat pievienot arī bez reģistrēšanās.</p>
+    <form class="ievads__meklesana" action="/preces" method="get" role="search">
+      <label class="sr" for="ievads-q">Meklēt preces</label>
+      <input id="ievads-q" name="q" type="search" minlength="2" maxlength="50" placeholder="Piemēram, austiņas" required>
+      <button type="submit" class="poga">Meklēt</button>
+    </form>
+  </div>
+</section>
+
+{% if izvelne %}
+<section class="sadala" aria-labelledby="kat-virsraksts">
+  <h2 id="kat-virsraksts">Kategorijas</h2>
+  <ul class="kategoriju-rezgis">
+    {% for k in izvelne %}
+      <li class="kategorija">
+        <a class="kategorija__galvena" href="/preces?kategorija={{ k.id }}">{{ k.nosaukums }}</a>
+        {% if k.apakskategorijas %}
+          <ul class="kategorija__apaks">
+            {% for a in k.apakskategorijas %}
+              <li><a href="/preces?kategorija={{ a.id }}">{{ a.nosaukums }}</a></li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="sadala" aria-labelledby="pied-virsraksts">
+  <div class="sadala__galva">
+    <h2 id="pied-virsraksts">Piedāvājumā</h2>
+    <a href="/preces" class="saite-bulta">Visas preces</a>
+  </div>
+  {% if preces %}
+    <div class="precu-rezgis">
+      {% for p in preces %}{{ preces_kartite(p) }}{% endfor %}
+    </div>
+  {% else %}
+    <p class="tukss">Katalogā pagaidām nav preču.</p>
+  {% endif %}
+</section>
+{% endblock %}

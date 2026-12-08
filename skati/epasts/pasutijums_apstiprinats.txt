@@ -1,0 +1,15 @@
+Temats: Pasūtījums $numurs saņemts
+Sveiki, $vards!
+
+Paldies par pasūtījumu! Pasūtījuma numurs: $numurs
+
+$rindas
+
+Piegāde ($piegades_veids): $piegades_izmaksas
+Kopā apmaksai: $kopsumma
+
+Pasūtījums jāapmaksā līdz $termins, citādi tas tiks automātiski atcelts.
+Pasūtījumu varat apskatīt: $saite
+
+Ar cieņu,
+Lietotne

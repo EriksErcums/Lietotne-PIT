@@ -1,0 +1,7 @@
+Temats: Pasūtījums $numurs saņemts
+Sveiki, $vards!
+
+Paldies, ka atzīmējāt pasūtījuma $numurs saņemšanu. Ceram, ka pirkums Jūs priecēs!
+
+Ar cieņu,
+Lietotne

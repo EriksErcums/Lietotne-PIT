@@ -1,0 +1,57 @@
+{# L20 Administrēšana - kopsavilkums (PPA 35. tabula) #}
+{% extends "admin/pamata.html" %}
+{% from "_makro.html" import statusa_zime %}
+{% block virsraksts %}Kopsavilkums{% endblock %}
+
+{% block saturs %}
+<h1>Kopsavilkums</h1>
+
+<div class="raditaji">
+  {% for st, skaits in pa_statusiem.items() %}
+    <div class="raditajs">
+      <p class="raditajs__vertiba">{{ skaits }}</p>
+      <p class="raditajs__nosaukums">{{ statusu_teksti[st] }}</p>
+    </div>
+  {% endfor %}
+</div>
+
+<div class="raditaji">
+  <div class="raditajs{% if manuali %} raditajs--bridinajums{% endif %}">
+    <p class="raditajs__vertiba">{{ manuali }}</p>
+    <p class="raditajs__nosaukums">Nepieciešama manuāla apstrāde</p>
+  </div>
+  <div class="raditajs">
+    <p class="raditajs__vertiba">{{ precu_skaits }}</p>
+    <p class="raditajs__nosaukums">Preces katalogā</p>
+  </div>
+  <a class="raditajs{% if beigusies %} raditajs--bridinajums{% endif %}" href="/admin/preces">
+    <p class="raditajs__vertiba">{{ beigusies }}</p>
+    <p class="raditajs__nosaukums">Preces bez pieejamā atlikuma</p>
+  </a>
+</div>
+
+<section class="panelis">
+  <h2>Jaunākie pasūtījumi</h2>
+  {% if pasutijumi %}
+  <div class="tabulas-ietvars">
+    <table class="tabula">
+      <thead><tr><th>Numurs</th><th>Datums</th><th>Pircējs</th><th>Statuss</th><th class="pa-labi">Summa</th></tr></thead>
+      <tbody>
+        {% for p in pasutijumi %}
+        <tr>
+          <td>{{ p.numurs }}{% if p.manuala_apstrade %} <span class="statuss statuss--atcelts" title="Nepieciešama manuāla apstrāde">!</span>{% endif %}</td>
+          <td>{{ p.izveidots | datums }}</td>
+          <td>{{ p.pircejs }}</td>
+          <td>{{ statusa_zime(p.statuss, p.statuss_teksts) }}</td>
+          <td class="pa-labi">{{ p.kopsumma | eur }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="maza-piezime">Pasūtījumu apstrāde (L24-L25) tiks pievienota ar moduli M8.</p>
+  {% else %}
+    <p>Pasūtījumu vēl nav.</p>
+  {% endif %}
+</section>
+{% endblock %}

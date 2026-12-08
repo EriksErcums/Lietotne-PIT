@@ -18,6 +18,20 @@ ATCELTS = "Atcelts"
 STATUSI = (JAUNS, GAIDA_APMAKSU, APMAKSATS, NOSUTITS, PIEGADATS, ATCELTS)
 # Aktīvi pasūtījumi neļauj dzēst kontu (P1.4) un preci (P7.3)
 AKTIVI_STATUSI = (JAUNS, GAIDA_APMAKSU, APMAKSATS, NOSUTITS)
+# Pircējs drīkst atcelt, kamēr pasūtījums nav nodots piegādei (P4.2)
+ATCELAMI_STATUSI = (GAIDA_APMAKSU, APMAKSATS)
+# Statusi, kas tiek ieskaitīti pārdošanā (P8.2)
+APMAKSATI_STATUSI = (APMAKSATS, NOSUTITS, PIEGADATS)
+
+# Pircējam saprotami statusu nosaukumi lietotāja saskarnē
+STATUSU_TEKSTI = {
+    JAUNS: "Jauns",
+    GAIDA_APMAKSU: "Gaida apmaksu",
+    APMAKSATS: "Apmaksāts - tiek sagatavots",
+    NOSUTITS: "Pasūtījums ir ceļā",
+    PIEGADATS: "Saņemts",
+    ATCELTS: "Atcelts",
+}
 
 
 class Pasutijums(Base):
@@ -65,6 +79,7 @@ class Pasutijums(Base):
         back_populates="pasutijums", cascade="all, delete-orphan"
     )
     piegades_veids: Mapped["PiegadesVeids"] = relationship()  # noqa: F821
+    lietotajs: Mapped[Optional["Lietotajs"]] = relationship()  # noqa: F821
     piegade: Mapped[Optional["Piegade"]] = relationship(  # noqa: F821
         back_populates="pasutijums", uselist=False
     )

@@ -17,6 +17,7 @@ services:
       SMTP_HOST: epasts
       SMTP_PORT: "1025"
       APMAKSAS_API_ADRESE: http://imitacija:8001
+      VEIKALA_PAZINOJUMU_ADRESE: http://lietotne:8000   # imitācija sūta apmaksas rezultātu Docker tīklā
       STORAGE_DIREKTORIJA: /srv/lietotne/storage
     ports:
       - "127.0.0.1:8000:8000"   # publisko HTTPS nodrošina ārējs starpnieks

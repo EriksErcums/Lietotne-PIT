@@ -1,0 +1,10 @@
+Temats: Pasūtījums $numurs atcelts
+Sveiki, $vards!
+
+Pasūtījums $numurs ir atcelts. Iemesls: $iemesls
+$atmaksa
+
+Pasūtījuma informācija: $saite
+
+Ar cieņu,
+Lietotne

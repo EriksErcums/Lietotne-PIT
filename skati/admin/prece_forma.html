@@ -1,0 +1,93 @@
+{# L22 Preces forma (PPA 35. tabula): PPS 2. tabulas lauki, attēla augšupielāde (P7.1, P7.2) #}
+{% extends "admin/pamata.html" %}
+{% from "_makro.html" import lauks, attels %}
+{% set jauna = prece is none %}
+{% block virsraksts %}{% if jauna %}Jauna prece{% else %}Labot: {{ prece.nosaukums }}{% endif %}{% endblock %}
+
+{% block saturs %}
+<nav class="cels" aria-label="Atrašanās vieta">
+  <a href="/admin/preces">Preces</a> <span aria-hidden="true">/</span>
+  <span>{% if jauna %}Jauna prece{% else %}{{ prece.kods }}{% endif %}</span>
+</nav>
+<h1>{% if jauna %}Jauna prece{% else %}Labot preci{% endif %}</h1>
+<p class="maza-piezime">Ar <span class="obligats">*</span> atzīmētie lauki ir obligāti.</p>
+
+<form method="post" enctype="multipart/form-data" class="panelis preces-forma" novalidate data-multipart
+      data-api="{% if jauna %}/api/admin/preces{% else %}/api/admin/preces/{{ prece.kods | urlencode }}{% endif %}">
+  <p class="formas-zina" data-formas-zina role="alert"></p>
+
+  <div class="divi-kolonnas">
+    {% if jauna %}
+      {{ lauks('kods', 'Preces kods', obligats=true, padoms='Unikāls, līdz 15 simboliem; vēlāk nav maināms.', citi='maxlength="15"') }}
+    {% else %}
+      <div class="lauks">
+        <label for="l-kods">Preces kods</label>
+        <input id="l-kods" type="text" value="{{ prece.kods }}" readonly aria-describedby="p-kods">
+        <p class="lauks__padoms" id="p-kods">Preces kodu mainīt nevar (P7.2).</p>
+      </div>
+    {% endif %}
+    <div class="lauks">
+      <label for="l-kategorijas_id">Kategorija <span class="obligats" aria-hidden="true">*</span></label>
+      <select id="l-kategorijas_id" name="kategorijas_id" required aria-describedby="k-kategorijas_id">
+        <option value="">— izvēlieties —</option>
+        {% for k in kategorijas %}
+          <option value="{{ k.id }}" {% if prece and prece.kategorijas_id == k.id %}selected{% endif %}>{{ '— ' * k.limenis }}{{ k.nosaukums }}</option>
+        {% endfor %}
+      </select>
+      <p class="lauks__kluda" id="k-kategorijas_id" data-kluda="kategorijas_id"></p>
+    </div>
+  </div>
+
+  {{ lauks('nosaukums', 'Nosaukums', obligats=true, vertiba=prece.nosaukums if prece else '', citi='maxlength="100"') }}
+
+  <div class="lauks">
+    <label for="l-apraksts">Apraksts</label>
+    <textarea id="l-apraksts" name="apraksts" rows="5" maxlength="2000" aria-describedby="k-apraksts p-apraksts">{{ prece.apraksts if prece and prece.apraksts else '' }}</textarea>
+    <p class="lauks__padoms" id="p-apraksts">Līdz 2000 simboliem.</p>
+    <p class="lauks__kluda" id="k-apraksts" data-kluda="apraksts"></p>
+  </div>
+
+  <div class="tris-kolonnas">
+    {{ lauks('cena_bez_pvn', 'Cena bez PVN, EUR', obligats=true, vertiba=prece.cena_bez_pvn if prece else '', citi='inputmode="decimal" placeholder="0,00"') }}
+    <div class="lauks">
+      <label for="l-pvn_likme">PVN likme <span class="obligats" aria-hidden="true">*</span></label>
+      <select id="l-pvn_likme" name="pvn_likme" aria-describedby="k-pvn_likme">
+        {% for l in pvn_likmes %}
+          <option value="{{ l }}" {% if (prece and (prece.pvn_likme | float) == (l | float)) or (not prece and loop.last) %}selected{% endif %}>{{ l | likme }}%</option>
+        {% endfor %}
+      </select>
+      <p class="lauks__kluda" id="k-pvn_likme" data-kluda="pvn_likme"></p>
+    </div>
+    {{ lauks('atlikums', 'Atlikums, gab.', tips='number', obligats=true, vertiba=prece.atlikums if prece else '0',
+             padoms=('Rezervēti pasūtījumos: ' ~ prece.rezervets) if prece and prece.rezervets else '', citi='min="0" step="1"') }}
+  </div>
+
+  <div class="lauks">
+    <label for="l-pieejams">Rādīt katalogā</label>
+    <select id="l-pieejams" name="pieejams">
+      <option value="Jā" {% if not prece or prece.pieejams == 'Jā' %}selected{% endif %}>Jā</option>
+      <option value="Nē" {% if prece and prece.pieejams == 'Nē' %}selected{% endif %}>Nē</option>
+    </select>
+  </div>
+
+  <div class="lauks attela-lauks">
+    <label for="l-attels">Attēls</label>
+    <div class="attela-lauks__rinda">
+      {% if prece %}{{ attels(prece, 'preces-attels--mazs') }}{% endif %}
+      <div class="attela-lauks__ievade">
+        <input id="l-attels" name="attels" type="file" accept="image/jpeg,image/png" aria-describedby="p-attels k-attels" data-attela-izvele>
+        <p class="lauks__padoms" id="p-attels">JPG vai PNG, līdz 2 MB.{% if prece and prece.attels %} Izvēlieties jaunu failu, lai aizstātu esošo.{% endif %}</p>
+        {% if prece and prece.attels %}
+          <label class="rutina-maza"><input type="checkbox" name="nonemt_attelu" value="1"> Noņemt esošo attēlu</label>
+        {% endif %}
+        <p class="lauks__kluda" id="k-attels" data-kluda="attels"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="pogas pogas--forma">
+    <button type="submit" class="poga">Saglabāt</button>
+    <a class="poga poga--otra" href="/admin/preces">Atcelt</a>
+  </div>
+</form>
+{% endblock %}

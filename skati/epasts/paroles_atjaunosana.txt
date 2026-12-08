@@ -1,0 +1,12 @@
+Temats: Paroles atjaunošana - Lietotne
+Sveiki, $vards!
+
+Saņēmām pieprasījumu atjaunot Jūsu paroli interneta veikalā "Lietotne".
+Lai izvēlētos jaunu paroli, atveriet šo saiti (derīga 1 stundu):
+
+$saite
+
+Ja paroles atjaunošanu nepieprasījāt, šo vēstuli varat ignorēt - parole netiks mainīta.
+
+Ar cieņu,
+Lietotne

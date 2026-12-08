@@ -1,0 +1,646 @@
+/* =====================================================================
+   Lietotne - lietotāja saskarnes stils (PPS 4.1., 3.2.6.)
+   Adaptīvs izkārtojums no 360 px līdz 1920 px. Bez ārējiem fontiem un
+   bibliotēkām: Content-Security-Policy atļauj tikai pašas vietnes resursus.
+   ===================================================================== */
+
+:root {
+  --fons: #f6f4ef;
+  --virsma: #ffffff;
+  --virsma-2: #fbfaf7;
+  --teksts: #1c2321;
+  --teksts-vajs: #5b6461;
+  --robeza: #e2ded5;
+  --robeza-stipra: #cfc9bd;
+
+  --akcents: #1f6b5a;
+  --akcents-tumss: #164f43;
+  --akcents-gaiss: #e4efea;
+
+  --kluda: #b42318;
+  --kluda-fons: #fdecea;
+  --bridinajums: #7a5000;
+  --bridinajums-fons: #fff3d6;
+  --veiksme: #1d6b3a;
+  --veiksme-fons: #e4f3e9;
+
+  --radiuss: 10px;
+  --radiuss-mazs: 6px;
+  --ena: 0 1px 2px rgba(28, 35, 33, .06), 0 4px 14px rgba(28, 35, 33, .05);
+  --fokuss: 0 0 0 3px rgba(31, 107, 90, .35);
+
+  --fonts: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--fons);
+  color: var(--teksts);
+  font: 16px/1.5 var(--fonts);
+}
+
+h1, h2, h3 { line-height: 1.2; margin: 0 0 .5em; letter-spacing: -0.01em; }
+h1 { font-size: clamp(1.45rem, 1.2rem + 1vw, 1.9rem); }
+h2 { font-size: 1.25rem; }
+h3 { font-size: 1rem; }
+p { margin: 0 0 .75em; }
+
+a { color: var(--akcents); text-underline-offset: 2px; }
+a:hover { color: var(--akcents-tumss); }
+
+:focus-visible { outline: none; box-shadow: var(--fokuss); border-radius: var(--radiuss-mazs); }
+
+.konteiners { width: 100%; max-width: 1200px; margin: 0 auto; padding-inline: 16px; }
+.saturs { flex: 1; padding-top: 24px; padding-bottom: 48px; }
+
+.sr {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+.izlaist {
+  position: absolute; left: 8px; top: -48px; z-index: 100;
+  background: var(--teksts); color: #fff; padding: 8px 12px; border-radius: var(--radiuss-mazs);
+}
+.izlaist:focus { top: 8px; }
+
+[hidden] { display: none !important; }
+
+/* ------------------------------------------------------------ pogas */
+.poga {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 42px; padding: 0 18px;
+  border: 1px solid var(--akcents); border-radius: var(--radiuss-mazs);
+  background: var(--akcents); color: #fff;
+  font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+.poga:hover { background: var(--akcents-tumss); border-color: var(--akcents-tumss); color: #fff; }
+.poga:disabled, .poga[aria-disabled="true"] {
+  background: var(--robeza); border-color: var(--robeza); color: var(--teksts-vajs); cursor: not-allowed;
+}
+.poga--otra { background: var(--virsma); color: var(--akcents); }
+.poga--otra:hover { background: var(--akcents-gaiss); color: var(--akcents-tumss); }
+.poga--maza { min-height: 36px; padding: 0 12px; font-size: .9rem; }
+.poga--liela { min-height: 48px; font-size: 1.05rem; }
+.poga--plata { width: 100%; }
+.poga.ir-ielade { opacity: .7; pointer-events: none; }
+
+.poga-ikona {
+  width: 36px; height: 36px; border: 1px solid var(--robeza-stipra); border-radius: var(--radiuss-mazs);
+  background: var(--virsma); color: var(--teksts); font-size: 1.15rem; line-height: 1; cursor: pointer;
+}
+.poga-ikona:hover { border-color: var(--akcents); color: var(--akcents); }
+
+.saite-poga {
+  border: 0; background: none; padding: 4px 0; font: inherit; color: var(--teksts-vajs);
+  text-decoration: underline; text-underline-offset: 2px; cursor: pointer;
+}
+.saite-poga:hover { color: var(--kluda); }
+
+.saite-bulta { font-weight: 600; text-decoration: none; }
+.saite-bulta::after { content: " →"; }
+
+/* ------------------------------------------------------------ galvene */
+.galvene { background: var(--virsma); border-bottom: 1px solid var(--robeza); position: sticky; top: 0; z-index: 20; }
+.galvene__rinda {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 20px;
+  min-height: 68px;
+}
+.logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--teksts); }
+.logo__zime {
+  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px;
+  background: var(--akcents); color: #fff; font-weight: 800; font-size: 1.1rem;
+}
+.logo__teksts { font-weight: 800; font-size: 1.2rem; letter-spacing: -0.02em; }
+
+.meklesana { display: flex; gap: 8px; max-width: 560px; width: 100%; justify-self: center; }
+.meklesana input { flex: 1; }
+
+.lietotaja-izvelne { display: flex; align-items: center; gap: 4px; }
+.ikonsaite {
+  display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px; border-radius: var(--radiuss-mazs);
+  color: var(--teksts); text-decoration: none; font-weight: 500; white-space: nowrap;
+}
+.ikonsaite:hover, .ikonsaite.ir-aktiva { background: var(--akcents-gaiss); color: var(--akcents-tumss); }
+.ikonsaite svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ikonsaite--poga { border: 0; background: none; font: inherit; cursor: pointer; color: var(--teksts-vajs); }
+.skaitlis {
+  min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px;
+  background: var(--akcents); color: #fff; font-size: .8rem; font-weight: 700;
+  display: inline-grid; place-items: center;
+}
+.skaitlis.ir-tuksa { background: var(--robeza); color: var(--teksts-vajs); }
+.skaitlis.ir-mainits { animation: pulss .4s ease; }
+@keyframes pulss { 50% { transform: scale(1.25); } }
+
+.kategoriju-josla { border-top: 1px solid var(--robeza); background: var(--virsma-2); }
+.kategoriju-josla ul {
+  list-style: none; display: flex; gap: 4px; margin: 0 auto; padding-top: 6px; padding-bottom: 6px;
+  overflow-x: auto; scrollbar-width: thin;
+}
+.kategoriju-josla a {
+  display: block; padding: 6px 12px; border-radius: 999px; white-space: nowrap;
+  color: var(--teksts); text-decoration: none; font-size: .95rem;
+}
+.kategoriju-josla a:hover { background: var(--akcents-gaiss); }
+.kategoriju-josla a[aria-current="page"] { background: var(--akcents); color: #fff; }
+
+/* ------------------------------------------------------------ formas */
+input[type="text"], input[type="email"], input[type="password"], input[type="tel"],
+input[type="search"], input[type="number"], select {
+  width: 100%; min-height: 42px; padding: 8px 12px;
+  border: 1px solid var(--robeza-stipra); border-radius: var(--radiuss-mazs);
+  background: var(--virsma); color: var(--teksts); font: inherit;
+}
+input:focus-visible, select:focus-visible { border-color: var(--akcents); }
+input[aria-invalid="true"] { border-color: var(--kluda); background: #fffafa; }
+
+fieldset { border: 0; padding: 0; margin: 0 0 8px; }
+legend { font-weight: 700; padding: 0; margin-bottom: 10px; }
+
+.lauks { margin-bottom: 14px; }
+.lauks > label { display: block; font-weight: 600; margin-bottom: 4px; font-size: .95rem; }
+.lauks__padoms { margin: 4px 0 0; font-size: .85rem; color: var(--teksts-vajs); }
+.lauks__kluda { margin: 4px 0 0; font-size: .875rem; color: var(--kluda); font-weight: 500; }
+.lauks__kluda:empty { display: none; }
+.lauks--rutina label { display: flex; gap: 10px; align-items: flex-start; font-weight: 500; }
+.lauks--rutina input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--akcents); flex: none; }
+.obligats { color: var(--kluda); }
+
+.divi-kolonnas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 16px; }
+input, select, textarea { min-width: 0; }
+.divi-lauki { display: flex; align-items: center; gap: 8px; }
+
+.formas-zina:empty { display: none; }
+.formas-zina, .zina {
+  padding: 12px 14px; border-radius: var(--radiuss-mazs); margin-bottom: 16px;
+  background: var(--kluda-fons); color: var(--kluda); font-weight: 500;
+}
+.zina ul { margin: 6px 0 0; padding-left: 20px; }
+.zina p { margin: 0; }
+.zina--veiksme { background: var(--veiksme-fons); color: var(--veiksme); }
+.zina--bridinajums { background: var(--bridinajums-fons); color: var(--bridinajums); }
+
+.forma-karte {
+  max-width: 440px; margin: 16px auto 0; padding: 28px;
+  background: var(--virsma); border: 1px solid var(--robeza); border-radius: var(--radiuss); box-shadow: var(--ena);
+}
+.forma-karte--plata { max-width: 680px; }
+.forma-karte form { margin-top: 12px; }
+.forma-karte__apaksa { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--robeza); }
+.maza-piezime { font-size: .875rem; color: var(--teksts-vajs); }
+
+/* ------------------------------------------------------------ sākumlapa */
+.ievads {
+  border-radius: var(--radiuss); padding: clamp(24px, 4vw, 48px);
+  background: linear-gradient(120deg, var(--akcents) 0%, #2c8570 100%); color: #fff; margin-bottom: 32px;
+}
+.ievads__teksts { max-width: 620px; }
+.ievads h1 { font-size: clamp(1.6rem, 1.2rem + 2vw, 2.4rem); }
+.ievads p { color: rgba(255, 255, 255, .9); }
+.ievads__meklesana { display: flex; gap: 8px; margin-top: 18px; }
+.ievads__meklesana input { border-color: transparent; }
+.ievads__meklesana .poga { background: #10392f; border-color: #10392f; }
+
+.sadala { margin-bottom: 36px; }
+.sadala__galva { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+
+.kategoriju-rezgis {
+  list-style: none; padding: 0; margin: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px;
+}
+.kategorija {
+  background: var(--virsma); border: 1px solid var(--robeza); border-radius: var(--radiuss); padding: 16px 18px;
+}
+.kategorija__galvena { font-weight: 700; font-size: 1.05rem; color: var(--teksts); text-decoration: none; }
+.kategorija__galvena:hover { color: var(--akcents); }
+.kategorija__apaks { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.kategorija__apaks a {
+  display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--akcents-gaiss);
+  color: var(--akcents-tumss); text-decoration: none; font-size: .875rem;
+}
+
+/* ------------------------------------------------------------ preču kartītes */
+.precu-rezgis { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+
+.kartite {
+  display: flex; flex-direction: column; overflow: hidden;
+  background: var(--virsma); border: 1px solid var(--robeza); border-radius: var(--radiuss);
+  transition: box-shadow .15s, transform .15s;
+}
+.kartite:hover { box-shadow: var(--ena); transform: translateY(-1px); }
+.kartite__attels { display: block; text-decoration: none; }
+.groza-rinda__attels { text-decoration: none; }
+.kartite__teksts { padding: 12px 14px 4px; flex: 1; }
+.kartite__nosaukums { font-size: 1rem; font-weight: 600; margin-bottom: 6px; }
+.kartite__nosaukums a { color: var(--teksts); text-decoration: none; }
+.kartite__nosaukums a:hover { color: var(--akcents); text-decoration: underline; }
+.kartite__grozs { display: flex; gap: 8px; padding: 10px 14px 14px; }
+.kartite__grozs .daudzums-lauks { width: 64px; flex: none; text-align: center; padding: 8px 4px; }
+.kartite__grozs .poga { flex: 1; padding: 0 10px; white-space: nowrap; }
+
+.cena { font-weight: 800; font-size: 1.15rem; margin: 0 0 2px; }
+.cena--liela { font-size: 2rem; letter-spacing: -0.02em; }
+
+.pieejamiba { font-size: .85rem; margin: 0; display: inline-flex; align-items: center; gap: 6px; }
+.pieejamiba::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.pieejamiba--ir { color: var(--veiksme); }
+.pieejamiba--nav { color: var(--kluda); }
+
+.preces-attels { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--virsma-2); }
+.preces-attels--aizvietotajs { display: grid; place-items: center; }
+.preces-attels--aizvietotajs span { font-size: 2.4rem; font-weight: 800; letter-spacing: .04em; opacity: .55; }
+.preces-attels--liels { border-radius: var(--radiuss); aspect-ratio: 1 / 1; max-width: 480px; }
+.preces-attels--liels span { font-size: 5rem; }
+.preces-attels--mazs { width: 72px; aspect-ratio: 1 / 1; border-radius: var(--radiuss-mazs); }
+.preces-attels--mazs span { font-size: 1.1rem; }
+.tonis-0 { background: #e4efea; color: #164f43; }
+.tonis-1 { background: #f3e9dc; color: #6b4a1f; }
+.tonis-2 { background: #e4e9f3; color: #263f6b; }
+.tonis-3 { background: #f1e4ea; color: #6b2645; }
+.tonis-4 { background: #eaeadf; color: #4a4a26; }
+.tonis-5 { background: #e2eef1; color: #1f5866; }
+
+/* ------------------------------------------------------------ L02 katalogs */
+.cels { font-size: .9rem; color: var(--teksts-vajs); margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 6px; }
+.cels a { color: var(--teksts-vajs); }
+
+.katalogs { display: grid; grid-template-columns: 260px 1fr; gap: 24px; align-items: start; }
+.filtri__panelis {
+  background: var(--virsma); border: 1px solid var(--robeza); border-radius: var(--radiuss); padding: 16px;
+  position: sticky; top: 130px;
+}
+.filtri__panelis summary { font-weight: 700; cursor: pointer; list-style: none; }
+.filtri__panelis summary::-webkit-details-marker { display: none; }
+.filtri__panelis summary::after { content: "▾"; float: right; color: var(--teksts-vajs); }
+.filtri__panelis:not([open]) summary::after { content: "▸"; }
+.filtri__forma { margin-top: 14px; }
+.cenu-diapazons input { min-width: 0; }
+.pogas { display: flex; gap: 8px; flex-wrap: wrap; }
+.pogas .poga { flex: 1; }
+
+.rezultati__galva { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.rezultati__skaits { color: var(--teksts-vajs); font-size: .9rem; }
+.kartosana { display: flex; align-items: center; gap: 8px; }
+.kartosana label { font-size: .9rem; color: var(--teksts-vajs); white-space: nowrap; }
+.kartosana select { width: auto; min-height: 38px; }
+
+.lapas { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 28px; }
+.lapas a, .lapas span {
+  min-width: 40px; height: 40px; padding: 0 10px; display: inline-grid; place-items: center;
+  border-radius: var(--radiuss-mazs); border: 1px solid var(--robeza); background: var(--virsma);
+  text-decoration: none; color: var(--teksts);
+}
+.lapas a:hover { border-color: var(--akcents); color: var(--akcents); }
+.lapas [aria-current="page"] { background: var(--akcents); border-color: var(--akcents); color: #fff; font-weight: 700; }
+.lapas .lapas__izlaists { border: 0; background: none; }
+
+.tukss {
+  text-align: center; padding: 48px 16px; background: var(--virsma);
+  border: 1px dashed var(--robeza-stipra); border-radius: var(--radiuss);
+}
+.tukss__virsraksts { font-size: 1.15rem; font-weight: 700; }
+
+/* ------------------------------------------------------------ L03 prece */
+.prece { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+.prece__kods { color: var(--teksts-vajs); font-size: .9rem; }
+.prece__cena { margin: 20px 0 8px; }
+.prece__pvn { color: var(--teksts-vajs); font-size: .9rem; }
+.prece__grozs { display: flex; align-items: flex-end; gap: 12px; margin: 20px 0 8px; flex-wrap: wrap; }
+.daudzuma-izvele label { display: block; font-weight: 600; font-size: .9rem; margin-bottom: 4px; }
+.daudzuma-izvele input { width: 96px; min-height: 48px; text-align: center; }
+.prece__grozs .poga { flex: 1; min-width: 200px; }
+.prece__apraksts { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--robeza); }
+.prece__apraksts p { white-space: pre-line; }
+
+/* ------------------------------------------------------------ L04 grozs */
+.grozs { display: grid; grid-template-columns: 1fr 340px; gap: 24px; align-items: start; }
+.groza-rindas { list-style: none; margin: 0; padding: 0; background: var(--virsma); border: 1px solid var(--robeza); border-radius: var(--radiuss); }
+.groza-rinda {
+  display: grid; grid-template-columns: 72px 1fr auto 110px auto; align-items: center; gap: 16px;
+  padding: 16px; border-bottom: 1px solid var(--robeza); transition: opacity .2s;
+}
+.groza-rinda:last-child { border-bottom: 0; }
+.groza-rinda.ir-ielade { opacity: .55; }
+.groza-rinda__nosaukums { font-weight: 600; color: var(--teksts); text-decoration: none; }
+.groza-rinda__nosaukums:hover { color: var(--akcents); text-decoration: underline; }
+.groza-rinda__cena { margin: 2px 0 0; font-size: .875rem; color: var(--teksts-vajs); }
+.groza-rinda__summa { margin: 0; font-weight: 700; text-align: right; white-space: nowrap; }
+.daudzuma-vadiba { display: inline-flex; align-items: center; gap: 6px; }
+.daudzuma-vadiba input { width: 56px; min-height: 36px; text-align: center; padding: 4px; }
+
+/* noņemam skaitļa lauka bultiņas - daudzumu maina ar pogām */
+.daudzums-lauks { -moz-appearance: textfield; appearance: textfield; }
+.daudzums-lauks::-webkit-outer-spin-button, .daudzums-lauks::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+.kopsavilkums {
+  background: var(--virsma); border: 1px solid var(--robeza); border-radius: var(--radiuss); padding: 20px;
+  position: sticky; top: 130px;
+}
+.kopsavilkums dl { margin: 0 0 16px; }
+.kopsavilkums dl div { display: flex; justify-content: space-between; padding: 6px 0; }
+.kopsavilkums dt { color: var(--teksts-vajs); }
+.kopsavilkums dd { margin: 0; font-weight: 600; white-space: nowrap; }
+.kopsavilkums .poga { margin-top: 14px; }
+.kopsavilkums__kopa { border-top: 1px solid var(--robeza); margin-top: 6px; padding-top: 12px !important; }
+.kopsavilkums__kopa dt { color: var(--teksts); font-weight: 700; }
+.kopsavilkums__kopa dd { font-size: 1.3rem; font-weight: 800; }
+.kopsavilkums__piezime { font-size: .85rem; color: var(--teksts-vajs); margin: 10px 0 0; }
+
+/* ------------------------------------------------------------ L11 konts */
+.konta-galva { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.konta-galva p { color: var(--teksts-vajs); }
+.konts { display: grid; grid-template-columns: 220px 1fr; gap: 24px; align-items: start; }
+.konts__izvelne {
+  display: flex; flex-direction: column; gap: 2px; position: sticky; top: 130px;
+  background: var(--virsma); border: 1px solid var(--robeza); border-radius: var(--radiuss); padding: 8px;
+}
+.konts__izvelne a { padding: 8px 12px; border-radius: var(--radiuss-mazs); color: var(--teksts); text-decoration: none; }
+.konts__izvelne a:hover { background: var(--akcents-gaiss); }
+.konts__saturs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; min-width: 0; }
+.panelis {
+  background: var(--virsma); border: 1px solid var(--robeza); border-radius: var(--radiuss); padding: 24px;
+  scroll-margin-top: 140px;
+}
+
+/* ------------------------------------------------------------ kļūdas lapa */
+.kludas-lapa { text-align: center; padding: 48px 16px; }
+.kludas-lapa__kods { font-size: 4rem; font-weight: 800; color: var(--robeza-stipra); margin: 0; }
+.kludas-lapa .poga { margin: 4px; }
+
+/* ------------------------------------------------------------ paziņojumi */
+.pazinojumi {
+  position: fixed; right: 16px; bottom: 16px; z-index: 50;
+  display: flex; flex-direction: column; gap: 8px; max-width: 360px;
+}
+.pazinojums {
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+  background: var(--teksts); color: #fff; border-radius: var(--radiuss); box-shadow: 0 6px 24px rgba(0, 0, 0, .18);
+  animation: ienakt .2s ease;
+}
+.pazinojums a { color: #9fe0cc; font-weight: 600; white-space: nowrap; }
+.pazinojums--kluda { background: var(--kluda); }
+.pazinojums--kluda a { color: #fff; }
+.pazinojums.ir-aizejoss { opacity: 0; transform: translateY(6px); transition: .25s; }
+@keyframes ienakt { from { opacity: 0; transform: translateY(8px); } }
+
+/* ------------------------------------------------------------ kājene */
+.kajene { background: var(--virsma); border-top: 1px solid var(--robeza); color: var(--teksts-vajs); font-size: .875rem; }
+.kajene__rinda { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 20px; padding-bottom: 20px; }
+.kajene p { margin: 0; }
+
+/* ------------------------------------------------------------ statusi */
+.statuss {
+  display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px;
+  font-size: .82rem; font-weight: 700; white-space: nowrap;
+}
+.statuss--gaida { background: var(--bridinajums-fons); color: var(--bridinajums); }
+.statuss--apmaksats { background: #e4e9f3; color: #263f6b; }
+.statuss--cela { background: var(--akcents-gaiss); color: var(--akcents-tumss); }
+.statuss--sanemts { background: var(--veiksme-fons); color: var(--veiksme); }
+.statuss--atcelts { background: #eeeae4; color: var(--teksts-vajs); }
+
+.poga--bistama { background: var(--virsma); border-color: #e3b4ae; color: var(--kluda); }
+.poga--bistama:hover { background: var(--kluda-fons); border-color: var(--kluda); color: var(--kluda); }
+.saite-poga--bistama { color: var(--kluda); margin-top: 12px; }
+
+textarea {
+  width: 100%; padding: 10px 12px; border: 1px solid var(--robeza-stipra); border-radius: var(--radiuss-mazs);
+  background: var(--virsma); color: var(--teksts); font: inherit; resize: vertical;
+}
+textarea:focus-visible { border-color: var(--akcents); }
+textarea[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--kluda); }
+.tris-kolonnas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 16px; }
+
+/* ------------------------------------------------------------ L08 noformēšana */
+.soli { list-style: none; padding: 0; margin: 0 0 24px; display: flex; gap: 8px; counter-reset: solis; }
+.soli__solis { flex: 1; }
+.soli__solis a {
+  display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: var(--radiuss);
+  background: var(--virsma); border: 1px solid var(--robeza); color: var(--teksts); text-decoration: none; font-weight: 600;
+}
+.soli__solis a:hover { border-color: var(--akcents); }
+.soli__solis span, .solis-nr {
+  display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--akcents); color: #fff; font-size: .85rem; font-weight: 700; flex: none;
+}
+.solis-nr { margin-right: 6px; vertical-align: 2px; }
+
+.noformesana { display: grid; grid-template-columns: 1fr 360px; gap: 24px; align-items: start; }
+.noformesana__soli { display: grid; gap: 20px; }
+.izvele-saraksts { display: grid; gap: 8px; }
+.izvele {
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px; cursor: pointer;
+  border: 1px solid var(--robeza-stipra); border-radius: var(--radiuss-mazs); background: var(--virsma);
+}
+.izvele:hover { border-color: var(--akcents); }
+.izvele:has(input:checked) { border-color: var(--akcents); background: var(--akcents-gaiss); }
+.izvele input { width: 18px; height: 18px; accent-color: var(--akcents); margin: 0; }
+.izvele__nosaukums { flex: 1; font-weight: 600; }
+.izvele__cena { font-weight: 700; }
+.kopsavilkums__preces { list-style: none; padding: 0; margin: 0 0 12px; border-bottom: 1px solid var(--robeza); }
+.kopsavilkums__preces li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: .92rem; }
+.kopsavilkums__preces li span:last-child { white-space: nowrap; font-weight: 600; }
+
+/* ------------------------------------------------------------ L12 pasūtījums */
+.pasutijuma-galva { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.pasutijuma-galva h1 { margin-bottom: 2px; }
+.gaita { list-style: none; padding: 0; margin: 20px 0; display: grid; grid-template-columns: repeat(4, 1fr); }
+.gaita__solis {
+  position: relative; padding-top: 22px; text-align: center; font-size: .88rem; color: var(--teksts-vajs);
+}
+.gaita__solis::before {
+  content: ""; position: absolute; top: 4px; left: 50%; width: 14px; height: 14px; margin-left: -7px;
+  border-radius: 50%; background: var(--robeza-stipra); z-index: 1;
+}
+.gaita__solis::after { content: ""; position: absolute; top: 10px; left: -50%; width: 100%; height: 2px; background: var(--robeza-stipra); }
+.gaita__solis:first-child::after { display: none; }
+.gaita__solis.ir-izpildits { color: var(--teksts); }
+.gaita__solis.ir-izpildits::before, .gaita__solis.ir-izpildits::after { background: var(--akcents); }
+.gaita__solis.ir-pasreizejais { font-weight: 700; }
+.gaita__solis.ir-pasreizejais::before { box-shadow: 0 0 0 4px var(--akcents-gaiss); }
+
+.darbibas-josla {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding: 16px 18px; margin-bottom: 20px; border-radius: var(--radiuss);
+  background: var(--virsma); border: 1px solid var(--robeza);
+}
+.darbibas-josla p { margin: 0; }
+.darbibas-josla--izcelta { background: var(--akcents-gaiss); border-color: #bcd8cd; }
+
+.pasutijums { display: grid; grid-template-columns: 1fr 340px; gap: 20px; align-items: start; }
+.pasutijuma-rindas { list-style: none; padding: 0; margin: 0 0 12px; }
+.pasutijuma-rindas li {
+  display: grid; grid-template-columns: 56px 1fr auto; gap: 12px; align-items: center;
+  padding: 10px 0; border-bottom: 1px solid var(--robeza);
+}
+.pasutijuma-rindas li p { margin: 0; }
+.pasutijuma-rindas a { color: var(--teksts); font-weight: 600; text-decoration: none; }
+.pasutijuma-rindas a:hover { color: var(--akcents); text-decoration: underline; }
+.pasutijuma-rindas .preces-attels--mazs { width: 56px; }
+.summas { margin: 0; }
+.summas div { display: flex; justify-content: space-between; padding: 4px 0; }
+.summas dt { color: var(--teksts-vajs); }
+.summas dd { margin: 0; font-weight: 600; white-space: nowrap; }
+.summas__kopa { border-top: 1px solid var(--robeza); margin-top: 6px; padding-top: 10px !important; }
+.summas__kopa dt { color: var(--teksts); font-weight: 700; }
+.summas__kopa dd { font-size: 1.2rem; font-weight: 800; }
+.info-saraksts { margin: 0; }
+.info-saraksts dt { font-size: .85rem; color: var(--teksts-vajs); }
+.info-saraksts dd { margin: 0 0 10px; }
+
+/* ------------------------------------------------------------ L10 */
+.rezultata-karte { text-align: center; }
+.rezultata-karte .pogas { justify-content: center; margin-top: 20px; }
+.rezultata-karte .pogas .poga { flex: 0 1 auto; }
+.rezultata-ikona {
+  width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 2rem; font-weight: 800; background: var(--robeza); color: var(--teksts-vajs);
+}
+.rezultata-ikona--ok { background: var(--veiksme-fons); color: var(--veiksme); }
+.rezultata-ikona--kluda { background: var(--kluda-fons); color: var(--kluda); }
+
+/* ------------------------------------------------------------ L11 vēsture */
+.panelis__galva { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.panelis__galva h2 { margin: 0; }
+.vestures-saraksts { list-style: none; padding: 0; margin: 0; }
+.vestures-saraksts li {
+  display: grid; grid-template-columns: 1fr auto auto auto; gap: 16px; align-items: center;
+  padding: 12px 0; border-bottom: 1px solid var(--robeza);
+}
+.vestures-saraksts li:last-child { border-bottom: 0; }
+.vestures-saraksts__numurs { font-weight: 700; }
+.vestures-saraksts__summa { white-space: nowrap; text-align: right; min-width: 100px; }
+
+/* ------------------------------------------------------------ administrēšana */
+.admin__izkartojums {
+  display: grid; grid-template-columns: 240px 1fr; min-height: 100vh;
+  /* izvēlnes fons un mala visā lapas augstumā, arī garās lapās */
+  background: linear-gradient(to right, var(--virsma) 239px, var(--robeza) 239px, var(--robeza) 240px, transparent 240px);
+}
+.admin__izvelne {
+  padding: 20px 14px;
+  display: flex; flex-direction: column; gap: 20px; position: sticky; top: 0; height: 100vh;
+}
+.admin__izvelne small { font-weight: 500; color: var(--teksts-vajs); font-size: .8rem; }
+.admin__izvelne nav { display: flex; flex-direction: column; gap: 2px; }
+.admin__izvelne nav a {
+  padding: 9px 12px; border-radius: var(--radiuss-mazs); color: var(--teksts); text-decoration: none; font-weight: 500;
+}
+.admin__izvelne nav a:hover { background: var(--akcents-gaiss); }
+.admin__izvelne nav a[aria-current="page"] { background: var(--akcents); color: #fff; }
+.admin__apaksa { margin-top: auto; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; font-size: .92rem; }
+.admin__apaksa p { margin: 0; }
+.admin__saturs { padding: 28px clamp(16px, 3vw, 40px) 48px; min-width: 0; }
+.admin__galva { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.admin__galva h1 { margin: 0; }
+
+.raditaji { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 12px; }
+.raditajs {
+  display: block; padding: 16px 18px; background: var(--virsma); border: 1px solid var(--robeza);
+  border-radius: var(--radiuss); color: var(--teksts); text-decoration: none;
+}
+.raditajs p { margin: 0; }
+.raditajs__vertiba { font-size: 1.8rem; font-weight: 800; line-height: 1.1; }
+.raditajs__nosaukums { color: var(--teksts-vajs); font-size: .9rem; }
+.raditajs--bridinajums { background: var(--bridinajums-fons); border-color: #f0d79b; }
+.admin .panelis { margin-top: 12px; }
+
+.admin-filtri { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin: 8px 0 4px; }
+.admin-filtri .lauks { margin: 0; min-width: 220px; }
+.tabulas-ietvars { position: relative; overflow-x: auto; background: var(--virsma); border: 1px solid var(--robeza); border-radius: var(--radiuss); }
+.panelis .tabulas-ietvars { border: 0; }
+.tabula { width: 100%; border-collapse: collapse; font-size: .93rem; }
+.tabula th {
+  text-align: left; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--teksts-vajs);
+  padding: 10px 12px; border-bottom: 1px solid var(--robeza); white-space: nowrap;
+}
+.tabula td { padding: 10px 12px; border-bottom: 1px solid var(--robeza); vertical-align: middle; }
+.tabula code { white-space: nowrap; font-size: .88rem; }
+.tabula tr:last-child td { border-bottom: 0; }
+.tabula .pa-labi { text-align: right; white-space: nowrap; }
+.tabula tr.ir-neaktiva td { color: var(--teksts-vajs); background: var(--virsma-2); }
+.tabula__attels { width: 52px; }
+.tabula__darbibas { white-space: nowrap; text-align: right; }
+.tabula__darbibas .poga { margin-left: 4px; }
+.preces-attels--mikro { width: 40px; aspect-ratio: 1 / 1; border-radius: 6px; }
+.preces-attels--mikro span { font-size: .75rem; }
+
+.preces-forma { max-width: 860px; }
+.attela-lauks__rinda { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+.attela-lauks__ievade { min-width: 0; flex: 1 1 220px; }
+.attela-lauks input[type="file"] { font: inherit; max-width: 100%; width: 100%; }
+.rutina-maza { display: inline-flex; gap: 8px; align-items: center; font-size: .9rem; margin-top: 6px; font-weight: 500; }
+.pogas--forma { margin-top: 8px; }
+.pogas--forma .poga { flex: 0 1 auto; min-width: 140px; }
+
+/* ===================================================================== */
+/* Adaptīvais izkārtojums                                                 */
+/* ===================================================================== */
+@media (max-width: 960px) {
+  .katalogs, .konts, .noformesana, .pasutijums { grid-template-columns: minmax(0, 1fr); }
+  .admin__izkartojums { grid-template-columns: minmax(0, 1fr); background: none; }
+  .admin__izvelne { position: static; height: auto; background: var(--virsma); flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px; border-right: 0; border-bottom: 1px solid var(--robeza); }
+  .admin__izvelne nav { flex-direction: row; }
+  .admin__apaksa { margin: 0 0 0 auto; flex-direction: row; align-items: center; gap: 12px; }
+  .admin__apaksa p { display: none; }
+  .filtri__panelis, .konts__izvelne { position: static; }
+  .konts__izvelne { flex-direction: row; overflow-x: auto; }
+  .konts__izvelne a { white-space: nowrap; }
+  .grozs { grid-template-columns: 1fr; }
+  .kopsavilkums { position: static; }
+}
+
+@media (max-width: 720px) {
+  .galvene { position: static; }
+  .galvene__rinda { grid-template-columns: auto auto; gap: 10px 12px; padding-top: 10px; padding-bottom: 10px; }
+  .meklesana { grid-column: 1 / -1; grid-row: 2; max-width: none; }
+  .lietotaja-izvelne { justify-self: end; }
+  .ikonsaite span:not(.skaitlis) { display: none; }   /* tikai ikonas */
+  .ikonsaite--poga { font-size: .9rem; }
+
+  .prece { grid-template-columns: 1fr; gap: 20px; }
+  .divi-kolonnas, .tris-kolonnas { grid-template-columns: minmax(0, 1fr); }
+  .soli { flex-direction: column; }
+  .vestures-saraksts li { grid-template-columns: 1fr auto; gap: 6px 12px; }
+  .gaita__solis { font-size: .75rem; }
+  .forma-karte { padding: 20px; margin-top: 0; }
+  .ievads__meklesana { flex-direction: column; }
+
+  .groza-rinda {
+    grid-template-columns: 64px 1fr auto;
+    grid-template-areas: "a i i" "a d d" "a n s";
+    gap: 8px 12px;
+  }
+  .groza-rinda__attels { grid-area: a; align-self: start; }
+  .groza-rinda__info { grid-area: i; }
+  .daudzuma-vadiba { grid-area: d; }
+  .groza-rinda__summa { grid-area: s; align-self: center; }
+  .groza-rinda .saite-poga { grid-area: n; justify-self: start; }
+  .preces-attels--mazs { width: 64px; }
+
+  .pazinojumi { left: 12px; right: 12px; bottom: 12px; max-width: none; }
+}
+
+@media (max-width: 420px) {
+  .konteiners { padding-inline: 12px; }
+  .precu-rezgis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .kartite__teksts { padding: 10px 10px 2px; }
+  .kartite__nosaukums { font-size: .92rem; }
+  .kartite .cena { font-size: 1.05rem; }
+  .kartite__grozs { flex-direction: column; padding: 8px 10px 10px; }
+  .kartite__grozs .daudzums-lauks { width: 100%; }
+  .kartite__grozs .poga { font-size: .9rem; }
+  .preces-attels--aizvietotajs span { font-size: 1.8rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

@@ -17,3 +17,9 @@ INSERT INTO preces (kods, nosaukums, kategorijas_id, apraksts, cena_bez_pvn, pvn
   ('VIR-001', 'Elektriskā tējkanna 1,7 l', 5, 'Tējkanna ar temperatūras regulēšanu.', 39.90, 21.00, 12, 0, 'Jā'),
   ('VIR-002', 'Pavārgrāmata "Latviešu virtuve"', 5, 'Grāmata ar 120 receptēm.', 18.00, 12.00, 8, 0, 'Jā'),
   ('VIR-003', 'Vecā kafijas kanna', 5, 'Vairs netiek tirgota.', 25.00, 21.00, 3, 0, 'Nē');
+
+-- Demonstrācijas administrators (TIKAI izstrādes vidē!): admin@lietotne.lv / Admins123
+-- Produkcijā administratoru izveido ar: docker compose exec lietotne python -m uzdevumi.izveidot_adminu
+INSERT INTO lietotaji (loma, vards, uzvards, epasts, paroles_hash, piekrisana, statuss, neveiksmigi_meginajumi, jamaina_parole)
+VALUES ('administrators', 'Demo', 'Administrators', 'admin@lietotne.lv',
+        '$2b$12$VSmGjUf20Oxl2N2GiyOJGu4iHW1AD2EnW36BQZ8d482FIPTijBmPe', 1, 'aktivs', 0, 0);

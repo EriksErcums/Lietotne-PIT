@@ -1,0 +1,78 @@
+{# L21 Preču saraksts - administrēšana (PPA 35. tabula): meklēšana, kategorijas filtrs, tabula #}
+{% extends "admin/pamata.html" %}
+{% from "_makro.html" import attels %}
+{% block virsraksts %}Preces{% endblock %}
+
+{% macro lapas_saite(n) -%}
+  /admin/preces?{{ dict(request.args.items(), lapa=n) | urlencode }}
+{%- endmacro %}
+
+{% block saturs %}
+<div class="admin__galva">
+  <h1>Preces</h1>
+  <a class="poga" href="/admin/preces/jauna">+ Pievienot preci</a>
+</div>
+
+{% if request.args.get('saglabats') %}
+  <div class="zina zina--veiksme" role="status">Prece saglabāta.</div>
+{% endif %}
+
+<form class="admin-filtri" action="/admin/preces" method="get" role="search">
+  <div class="lauks">
+    <label for="a-q">Meklēt pēc nosaukuma vai koda</label>
+    <input id="a-q" name="q" type="search" maxlength="50" value="{{ q }}">
+  </div>
+  <div class="lauks">
+    <label for="a-kat">Kategorija</label>
+    <select id="a-kat" name="kategorija">
+      <option value="">Visas</option>
+      {% for k in kategorijas %}
+        <option value="{{ k.id }}" {% if kategorijas_id == k.id %}selected{% endif %}>{{ '— ' * k.limenis }}{{ k.nosaukums }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button class="poga" type="submit">Atlasīt</button>
+</form>
+
+<p class="rezultati__skaits">Atrastas {{ kopa }} preces</p>
+
+{% if rindas %}
+<div class="tabulas-ietvars">
+  <table class="tabula">
+    <thead>
+      <tr><th></th><th>Kods</th><th>Nosaukums</th><th>Kategorija</th><th class="pa-labi">Cena ar PVN</th>
+          <th class="pa-labi">Atlikums</th><th>Katalogā</th><th><span class="sr">Darbības</span></th></tr>
+    </thead>
+    <tbody>
+      {% for p in rindas %}
+      <tr data-rinda-prece="{{ p.kods }}" {% if p.pieejams == 'Nē' %}class="ir-neaktiva"{% endif %}>
+        <td class="tabula__attels">{{ attels(p, 'preces-attels--mikro') }}</td>
+        <td><code>{{ p.kods }}</code></td>
+        <td>{{ p.nosaukums }}</td>
+        <td>{{ p.kategorija }}</td>
+        <td class="pa-labi">{{ p.cena_ar_pvn | eur }}<br><span class="maza-piezime">bez PVN {{ p.cena_bez_pvn | eur }}</span></td>
+        <td class="pa-labi">{{ p.atlikums }}{% if p.rezervets %}<br><span class="maza-piezime">rezervēti {{ p.rezervets }}</span>{% endif %}</td>
+        <td>{% if p.pieejams == 'Jā' %}Jā{% else %}<span class="pieejamiba--nav">Nē</span>{% endif %}</td>
+        <td class="tabula__darbibas">
+          <a class="poga poga--maza poga--otra" href="/admin/preces/{{ p.kods | urlencode }}/labot">Labot</a>
+          <button type="button" class="poga poga--maza poga--bistama"
+                  data-darbiba-api="/api/admin/preces/{{ p.kods | urlencode }}" data-metode="DELETE"
+                  data-apstiprinat="Vai dzēst preci „{{ p.nosaukums }}” ({{ p.kods }})?">Dzēst</button>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if lapu_skaits > 1 %}
+<nav class="lapas" aria-label="Lapas">
+  {% for n in range(1, lapu_skaits + 1) %}
+    {% if n == lapa %}<span aria-current="page">{{ n }}</span>{% else %}<a href="{{ lapas_saite(n) }}">{{ n }}</a>{% endif %}
+  {% endfor %}
+</nav>
+{% endif %}
+{% else %}
+  <div class="tukss"><p class="tukss__virsraksts">Preču nav</p></div>
+{% endif %}
+{% endblock %}
