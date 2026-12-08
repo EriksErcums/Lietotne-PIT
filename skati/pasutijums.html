@@ -1,0 +1,94 @@
+{# L12 Pasūtījuma detaļas (PPA 35. tabula): preces, summas, statuss; Atcelt (P4.2), Apmaksāt (P5.1), Saņemts #}
+{% extends "pamata.html" %}
+{% from "_makro.html" import attels, statusa_zime %}
+{% block virsraksts %}Pasūtījums {{ p.numurs }}{% endblock %}
+
+{% set solis = {'Gaida apmaksu': 1, 'Apmaksāts': 2, 'Nosūtīts': 3, 'Piegādāts': 4}.get(p.statuss, 0) %}
+
+{% block saturs %}
+<nav class="cels" aria-label="Atrašanās vieta">
+  <a href="/konts">Mans konts</a> <span aria-hidden="true">/</span>
+  <a href="/konts#vesture">Pasūtījumi</a> <span aria-hidden="true">/</span> <span>{{ p.numurs }}</span>
+</nav>
+
+<div class="pasutijuma-galva">
+  <div>
+    <h1>Pasūtījums {{ p.numurs }}</h1>
+    <p class="maza-piezime">Izveidots {{ p.izveidots | datums }}</p>
+  </div>
+  {{ statusa_zime(p.statuss, statuss_teksts) }}
+</div>
+
+{% if p.statuss != 'Atcelts' %}
+<ol class="gaita" aria-label="Pasūtījuma gaita">
+  {% for nosaukums in ['Gaida apmaksu', 'Apmaksāts', 'Ceļā', 'Saņemts'] %}
+    <li class="gaita__solis{% if loop.index <= solis %} ir-izpildits{% endif %}{% if loop.index == solis %} ir-pasreizejais{% endif %}"
+        {% if loop.index == solis %}aria-current="step"{% endif %}>{{ nosaukums }}</li>
+  {% endfor %}
+</ol>
+{% endif %}
+
+{# Galvenā darbība atkarībā no statusa #}
+{% if p.statuss == 'Gaida apmaksu' %}
+  <div class="darbibas-josla">
+    <p>Pasūtījums gaida apmaksu līdz <strong>{{ p.apmaksas_termins.strftime('%d.%m.%Y %H:%M') }}</strong> (UTC).
+       {% if pedeja_apmaksa and pedeja_apmaksa.rezultats != 'veiksmigs' %}Iepriekšējais apmaksas mēģinājums neizdevās.{% endif %}</p>
+    <button type="button" class="poga" data-darbiba-api="/api/pasutijumi/{{ p.numurs }}/apmaksa">Apmaksāt {{ p.kopsumma | eur }}</button>
+  </div>
+{% elif p.statuss == 'Apmaksāts' %}
+  <div class="darbibas-josla">
+    <p>Apmaksa saņemta. Pasūtījums tiek sagatavots un drīz tiks nodots piegādei.</p>
+  </div>
+{% elif p.statuss == 'Nosūtīts' %}
+  <div class="darbibas-josla darbibas-josla--izcelta">
+    <p><strong>Pasūtījums ir ceļā</strong> ({{ p.piegades_veids.nosaukums }}). Kad to saņemat, lūdzu, atzīmējiet to šeit.</p>
+    <button type="button" class="poga" data-darbiba-api="/api/pasutijumi/{{ p.numurs }}/sanemts"
+            data-apstiprinat="Vai apstiprināt, ka pasūtījums {{ p.numurs }} ir saņemts?">Pasūtījums saņemts</button>
+  </div>
+{% elif p.statuss == 'Piegādāts' %}
+  <div class="zina zina--veiksme">Pasūtījums saņemts. Paldies, ka iepērkaties Lietotnē!</div>
+{% elif p.statuss == 'Atcelts' %}
+  <div class="zina zina--bridinajums">
+    Pasūtījums ir atcelts.
+    {% if atmaksa %} Samaksātā summa {{ atmaksa.summa | eur }} ir atmaksāta.{% elif p.manuala_apstrade %} Atmaksu veiks veikala administrācija.{% endif %}
+  </div>
+{% endif %}
+
+<div class="pasutijums">
+  <section class="panelis" aria-labelledby="preces-virsraksts">
+    <h2 id="preces-virsraksts">Preces</h2>
+    <ul class="pasutijuma-rindas">
+      {% for r in rindas %}
+      <li>
+        {{ attels({'kods': r.kods, 'nosaukums': r.nosaukums, 'attels': r.attels}, 'preces-attels--mazs') }}
+        <div>
+          <a href="/prece/{{ r.kods | urlencode }}">{{ r.nosaukums }}</a>
+          <p class="maza-piezime">{{ r.daudzums }} × {{ r.cena_ar_pvn | eur }}</p>
+        </div>
+        <strong>{{ r.summa | eur }}</strong>
+      </li>
+      {% endfor %}
+    </ul>
+    <dl class="summas">
+      <div><dt>Summa bez PVN</dt><dd>{{ p.summa_bez_pvn | eur }}</dd></div>
+      <div><dt>PVN</dt><dd>{{ p.pvn_summa | eur }}</dd></div>
+      <div><dt>Piegāde ({{ p.piegades_veids.nosaukums }})</dt><dd>{{ p.piegades_izmaksas | eur }}</dd></div>
+      <div class="summas__kopa"><dt>Kopā</dt><dd>{{ p.kopsumma | eur }}</dd></div>
+    </dl>
+  </section>
+
+  <aside class="panelis" aria-labelledby="info-virsraksts">
+    <h2 id="info-virsraksts">Piegāde un apmaksa</h2>
+    <dl class="info-saraksts">
+      <dt>Saņēmējs</dt><dd>{{ p.sanemejs }}, {{ p.talrunis }}</dd>
+      <dt>Adrese</dt><dd>{{ p.adrese }}</dd>
+      <dt>Piegādes veids</dt><dd>{{ p.piegades_veids.nosaukums }}</dd>
+      <dt>Apmaksas veids</dt><dd>{{ apmaksas_veids }}</dd>
+    </dl>
+    {% if var_atcelt %}
+      <button type="button" class="saite-poga saite-poga--bistama" data-darbiba-api="/api/pasutijumi/{{ p.numurs }}/atcelt"
+              data-apstiprinat="Vai tiešām atcelt pasūtījumu {{ p.numurs }}?{% if p.statuss == 'Apmaksāts' %} Samaksātā summa tiks atmaksāta.{% endif %}">Atcelt pasūtījumu</button>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

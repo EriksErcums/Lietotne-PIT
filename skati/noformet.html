@@ -1,0 +1,91 @@
+{# L08 Pasūtījuma noformēšana (PPA 35. tabula, P4.1): soļu indikators, piegāde, apmaksa, kopsavilkums #}
+{% extends "pamata.html" %}
+{% from "_makro.html" import lauks %}
+{% block virsraksts %}Pasūtījuma noformēšana{% endblock %}
+
+{% block saturs %}
+<h1>Pasūtījuma noformēšana</h1>
+
+<ol class="soli" aria-label="Pasūtījuma noformēšanas soļi">
+  <li class="soli__solis"><a href="#solis-piegade"><span>1</span> Piegāde</a></li>
+  <li class="soli__solis"><a href="#solis-apmaksa"><span>2</span> Apmaksa</a></li>
+  <li class="soli__solis"><a href="#solis-apstiprinajums"><span>3</span> Apstiprinājums</a></li>
+</ol>
+
+{% if problemas %}
+  <div class="zina zina--kluda" role="alert">
+    <p>Dažu preču atlikums mainījies:</p>
+    <ul>{% for r in problemas %}<li>{{ r.nosaukums }}: {% if r.pieejams %}pieejami {{ r.pieejamais_daudzums }} gab.{% else %}vairs nav pieejama{% endif %}</li>{% endfor %}</ul>
+    <p><a href="/grozs">Labot grozu</a></p>
+  </div>
+{% endif %}
+
+<form method="post" class="noformesana" data-api="/api/pasutijumi" data-noformesana novalidate>
+  <div class="noformesana__soli">
+    <p class="formas-zina" data-formas-zina role="alert"></p>
+
+    <section class="panelis" id="solis-piegade" aria-labelledby="pieg-virsraksts">
+      <h2 id="pieg-virsraksts"><span class="solis-nr">1</span> Piegāde</h2>
+      <fieldset class="lauks">
+        <legend>Piegādes veids <span class="obligats" aria-hidden="true">*</span></legend>
+        <div class="izvele-saraksts">
+          {% for v in veidi %}
+          <label class="izvele">
+            <input type="radio" name="piegades_veida_id" value="{{ v.id }}" data-izmaksas="{{ v.izmaksas }}" {% if loop.first %}checked{% endif %}>
+            <span class="izvele__nosaukums">{{ v.nosaukums }}</span>
+            <span class="izvele__cena">{{ v.izmaksas | eur }}</span>
+          </label>
+          {% endfor %}
+        </div>
+        <p class="lauks__kluda" data-kluda="piegades_veida_id"></p>
+      </fieldset>
+
+      {{ lauks('sanemejs', 'Saņēmējs (vārds, uzvārds)', obligats=true, vertiba=(l.vards ~ ' ' ~ l.uzvards), auto='name', citi='maxlength="61"') }}
+      {{ lauks('talrunis', 'Tālrunis', tips='tel', obligats=true, vertiba=l.talrunis, auto='tel', padoms='Formātā +37120000000', citi='maxlength="12"') }}
+      {{ lauks('adrese_iela', 'Iela, māja, dzīvoklis', obligats=true, vertiba=l.adrese_iela, auto='street-address', citi='maxlength="100"') }}
+      <div class="divi-kolonnas">
+        {{ lauks('adrese_pilseta', 'Pilsēta', obligats=true, vertiba=l.adrese_pilseta, auto='address-level2', citi='maxlength="50"') }}
+        {{ lauks('adrese_indekss', 'Pasta indekss', obligats=true, vertiba=l.adrese_indekss, auto='postal-code', padoms='Formātā LV-1234', citi='maxlength="7"') }}
+      </div>
+    </section>
+
+    <section class="panelis" id="solis-apmaksa" aria-labelledby="apm-virsraksts">
+      <h2 id="apm-virsraksts"><span class="solis-nr">2</span> Apmaksa</h2>
+      <fieldset class="lauks">
+        <legend>Apmaksas veids <span class="obligats" aria-hidden="true">*</span></legend>
+        <div class="izvele-saraksts">
+          {% for vertiba, nosaukums in apmaksas_veidi.items() %}
+          <label class="izvele">
+            <input type="radio" name="apmaksas_veids" value="{{ vertiba }}" {% if loop.first %}checked{% endif %}>
+            <span class="izvele__nosaukums">{{ nosaukums }}</span>
+          </label>
+          {% endfor %}
+        </div>
+        <p class="lauks__kluda" data-kluda="apmaksas_veids"></p>
+      </fieldset>
+      <p class="maza-piezime">Pēc apstiprināšanas tiksiet novirzīts uz drošu apmaksas sistēmas lapu.
+         Maksājumu karšu datus veikals nesaņem un neglabā.</p>
+    </section>
+  </div>
+
+  <aside class="kopsavilkums" id="solis-apstiprinajums" aria-labelledby="kops-virsraksts">
+    <h2 id="kops-virsraksts"><span class="solis-nr">3</span> Apstiprinājums</h2>
+    <ul class="kopsavilkums__preces">
+      {% for r in grozs.rindas %}
+        <li><span>{{ r.nosaukums }} × {{ r.daudzums }}</span><span>{{ r.summa_ar_pvn | eur }}</span></li>
+      {% endfor %}
+    </ul>
+    <dl>
+      <div><dt>Summa bez PVN</dt><dd>{{ grozs.summa_bez_pvn | eur }}</dd></div>
+      <div><dt>PVN</dt><dd>{{ grozs.pvn_summa | eur }}</dd></div>
+      <div><dt>Piegāde</dt><dd data-piegades-izmaksas>{{ (veidi[0].izmaksas if veidi else 0) | eur }}</dd></div>
+      <div class="kopsavilkums__kopa"><dt>Kopā apmaksai</dt>
+        <dd data-kopsumma data-precu-summa="{{ grozs.kopsumma_ar_pvn }}">{{ (grozs.kopsumma_ar_pvn | float + (veidi[0].izmaksas | float if veidi else 0)) | round(2) | eur }}</dd></div>
+    </dl>
+    <button type="submit" class="poga poga--liela poga--plata" {% if problemas or not veidi %}disabled{% endif %}>Apstiprināt un apmaksāt</button>
+    <p class="kopsavilkums__piezime">Apstiprinot pasūtījums tiek izveidots ar statusu „Gaida apmaksu”.
+       Neapmaksāts pasūtījums tiek atcelts pēc 24 stundām.</p>
+    <p class="kopsavilkums__piezime"><a href="/grozs">‹ Atpakaļ uz grozu</a></p>
+  </aside>
+</form>
+{% endblock %}

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="lv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_zetons }}">
+  <title>{% block virsraksts %}Interneta veikals{% endblock %} · Lietotne</title>
+  <link rel="stylesheet" href="/static/css/stils.css">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <script src="/static/js/lietotne.js" defer></script>
+</head>
+<body>
+  <a class="izlaist" href="#saturs">Pāriet uz saturu</a>
+
+  {# Kopīgā galvene visiem pircēja logiem (PPA 4.1.) #}
+  <header class="galvene">
+    <div class="galvene__rinda konteiners">
+      <a class="logo" href="/" aria-label="Lietotne - sākumlapa">
+        <span class="logo__zime" aria-hidden="true">L</span><span class="logo__teksts">Lietotne</span>
+      </a>
+
+      <form class="meklesana" action="/preces" method="get" role="search">
+        <label class="sr" for="meklet">Meklēt preces</label>
+        <input id="meklet" name="q" type="search" maxlength="50" autocomplete="off"
+               placeholder="Meklēt preces…"
+               value="{{ request.args.get('q', '') if request.path == '/preces' else '' }}">
+        <button type="submit" class="poga poga--maza">Meklēt</button>
+      </form>
+
+      <nav class="lietotaja-izvelne" aria-label="Konts un grozs">
+        <a class="ikonsaite{% if request.path == '/grozs' %} ir-aktiva{% endif %}" href="/grozs">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg>
+          <span>Grozs</span>
+          <span class="skaitlis" data-groza-skaits aria-label="preces grozā">{{ groza_skaits }}</span>
+        </a>
+        {% if lietotajs and lietotajs.loma == 'administrators' %}
+          <a class="ikonsaite" href="/admin">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+            <span>Administrēšana</span>
+          </a>
+        {% endif %}
+        {% if lietotajs %}
+          <a class="ikonsaite{% if request.path == '/konts' %} ir-aktiva{% endif %}" href="/konts">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+            <span>Mans konts</span>
+          </a>
+          <button type="button" class="ikonsaite ikonsaite--poga" data-atslegties>Iziet</button>
+        {% else %}
+          <a class="ikonsaite{% if request.path in ('/pieslegties', '/registreties') %} ir-aktiva{% endif %}"
+             href="/pieslegties{% if request.path not in ('/pieslegties', '/registreties', '/') %}?atpakal={{ request.full_path | urlencode }}{% endif %}">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+            <span>Pieslēgties</span>
+          </a>
+        {% endif %}
+      </nav>
+    </div>
+
+    {% if izvelne %}
+    <nav class="kategoriju-josla" aria-label="Preču kategorijas">
+      <ul class="konteiners">
+        <li><a href="/preces"{% if request.path == '/preces' and not request.args.get('kategorija') %} aria-current="page"{% endif %}>Visas preces</a></li>
+        {% for k in izvelne %}
+          <li><a href="/preces?kategorija={{ k.id }}"{% if request.args.get('kategorija') == k.id|string %} aria-current="page"{% endif %}>{{ k.nosaukums }}</a></li>
+        {% endfor %}
+      </ul>
+    </nav>
+    {% endif %}
+  </header>
+
+  <main id="saturs" class="konteiners saturs">
+    {% block saturs %}{% endblock %}
+  </main>
+
+  <footer class="kajene">
+    <div class="konteiners kajene__rinda">
+      <p><strong>Lietotne</strong> · interneta veikals</p>
+      <p>Cenas norādītas EUR ar PVN. Maksājumu karšu datus veikals neapstrādā un neglabā.</p>
+    </div>
+  </footer>
+
+  {# Īsie paziņojumi (pievienots grozam, kļūdas) #}
+  <div class="pazinojumi" data-pazinojumi aria-live="polite" aria-atomic="false"></div>
+</body>
+</html>

@@ -1,0 +1,57 @@
+{# Atkārtoti izmantojamas skatu daļas #}
+
+{# Preces attēls vai krāsains aizvietotājs ar preces nosaukuma sākumburtiem #}
+{% macro attels(p, izmers='') %}
+  {% if p.attels %}
+    <img class="preces-attels {{ izmers }}" src="{{ p.attels }}" alt="{{ p.nosaukums }}" loading="lazy">
+  {% else %}
+    <div class="preces-attels preces-attels--aizvietotajs tonis-{{ p.kods | tonis }} {{ izmers }}" role="img" aria-label="{{ p.nosaukums }}">
+      <span>{{ p.nosaukums | sakumburti }}</span>
+    </div>
+  {% endif %}
+{% endmacro %}
+
+{# Preces kartīte sarakstā (L01, L02) ar pogu "Pievienot grozam" (P3.1) #}
+{% macro preces_kartite(p) %}
+  <article class="kartite">
+    <a class="kartite__attels" href="/prece/{{ p.kods | urlencode }}" tabindex="-1" aria-hidden="true">
+      {{ attels(p) }}
+    </a>
+    <div class="kartite__teksts">
+      <h3 class="kartite__nosaukums"><a href="/prece/{{ p.kods | urlencode }}">{{ p.nosaukums }}</a></h3>
+      <p class="cena">{{ p.cena_ar_pvn | eur }}</p>
+      {% if p.ir_noliktava %}
+        <p class="pieejamiba pieejamiba--ir">Ir noliktavā</p>
+      {% else %}
+        <p class="pieejamiba pieejamiba--nav">Nav noliktavā</p>
+      {% endif %}
+    </div>
+    <form method="post" class="kartite__grozs" data-grozs-pievienot>
+      <input type="hidden" name="kods" value="{{ p.kods }}">
+      <label class="sr" for="d-{{ p.kods }}">Daudzums: {{ p.nosaukums }}</label>
+      <input id="d-{{ p.kods }}" class="daudzums-lauks" name="daudzums" type="number"
+             min="1" max="99" value="1" inputmode="numeric" {% if not p.ir_noliktava %}disabled{% endif %}>
+      <button type="submit" class="poga" {% if not p.ir_noliktava %}disabled{% endif %}>Pievienot grozam</button>
+    </form>
+  </article>
+{% endmacro %}
+
+{# Formas lauks ar etiķeti, obligātuma zīmi, padomu un kļūdas vietu #}
+{% macro lauks(nosaukums, etikete, tips='text', obligats=false, vertiba='', padoms='', auto='', citi='') %}
+  <div class="lauks">
+    <label for="l-{{ nosaukums }}">{{ etikete }}{% if obligats %} <span class="obligats" aria-hidden="true">*</span>{% endif %}</label>
+    <input id="l-{{ nosaukums }}" name="{{ nosaukums }}" type="{{ tips }}" value="{{ vertiba or '' }}"
+           {% if obligats %}required aria-required="true"{% endif %}
+           {% if auto %}autocomplete="{{ auto }}"{% endif %}
+           aria-describedby="k-{{ nosaukums }}{% if padoms %} p-{{ nosaukums }}{% endif %}" {{ citi | safe }}>
+    {% if padoms %}<p class="lauks__padoms" id="p-{{ nosaukums }}">{{ padoms }}</p>{% endif %}
+    <p class="lauks__kluda" id="k-{{ nosaukums }}" data-kluda="{{ nosaukums }}"></p>
+  </div>
+{% endmacro %}
+
+{# Pasūtījuma statusa zīme (L11, L12, L20) #}
+{% macro statusa_zime(statuss, teksts=none) %}
+  {% set klases = {'Gaida apmaksu': 'gaida', 'Apmaksāts': 'apmaksats', 'Nosūtīts': 'cela',
+                   'Piegādāts': 'sanemts', 'Atcelts': 'atcelts', 'Jauns': 'gaida'} %}
+  <span class="statuss statuss--{{ klases.get(statuss, 'gaida') }}">{{ teksts or statuss }}</span>
+{% endmacro %}

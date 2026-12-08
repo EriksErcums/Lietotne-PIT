@@ -1,0 +1,11 @@
+{# Vienkārša kļūdas lapa bez sava loga identifikatora (PPA 4.1.) #}
+{% extends "pamata.html" %}
+{% block virsraksts %}Kļūda {{ kods }}{% endblock %}
+
+{% block saturs %}
+<section class="kludas-lapa">
+  <p class="kludas-lapa__kods">{{ kods }}</p>
+  <h1>{{ zina }}</h1>
+  <p><a class="poga" href="/">Uz sākumlapu</a> <a class="poga poga--otra" href="/preces">Skatīt preces</a></p>
+</section>
+{% endblock %}

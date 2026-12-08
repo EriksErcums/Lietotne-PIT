@@ -1,0 +1,116 @@
+{# L02 Preču saraksts (PPA 35. tabula): filtri, kārtošana, preču kartītes, lapu navigācija (P2.1, P2.2) #}
+{% extends "pamata.html" %}
+{% from "_makro.html" import preces_kartite %}
+
+{% set q = arg.get('q', '') %}
+{% set izv_kategorija = arg.get('kategorija', '') %}
+{% block virsraksts %}{% if q %}Meklēšana: {{ q }}{% elif dati and dati.kategorija %}{{ dati.kategorija.nosaukums }}{% else %}Preces{% endif %}{% endblock %}
+
+{% macro lapas_saite(n) -%}
+  /preces?{{ dict(arg.items(), lapa=n) | urlencode }}
+{%- endmacro %}
+
+{% macro kategoriju_opcijas(mezgli, limenis=0) %}
+  {% for k in mezgli %}
+    <option value="{{ k.id }}" {% if izv_kategorija == k.id|string %}selected{% endif %}>{{ '— ' * limenis }}{{ k.nosaukums }}</option>
+    {{ kategoriju_opcijas(k.apakskategorijas, limenis + 1) }}
+  {% endfor %}
+{% endmacro %}
+
+{% block saturs %}
+<nav class="cels" aria-label="Atrašanās vieta">
+  <a href="/">Sākums</a> <span aria-hidden="true">/</span>
+  {% if dati and dati.kategorija %}<a href="/preces">Preces</a> <span aria-hidden="true">/</span> <span>{{ dati.kategorija.nosaukums }}</span>
+  {% else %}<span>Preces</span>{% endif %}
+</nav>
+
+<div class="katalogs">
+  <aside class="filtri" aria-labelledby="filtri-virsraksts">
+    <details class="filtri__panelis" open>
+      <summary id="filtri-virsraksts">Filtri</summary>
+      <form action="/preces" method="get" class="filtri__forma">
+        <div class="lauks">
+          <label for="f-q">Meklējamais teksts</label>
+          <input id="f-q" name="q" type="search" minlength="2" maxlength="50" value="{{ q }}" aria-describedby="fk-q">
+          <p class="lauks__kluda" id="fk-q">{{ kludas.q }}</p>
+        </div>
+        <div class="lauks">
+          <label for="f-kategorija">Kategorija</label>
+          <select id="f-kategorija" name="kategorija">
+            <option value="">Visas kategorijas</option>
+            {{ kategoriju_opcijas(izvelne) }}
+          </select>
+          <p class="lauks__kluda">{{ kludas.kategorija }}</p>
+        </div>
+        <fieldset class="lauks cenu-diapazons">
+          <legend>Cena ar PVN, EUR</legend>
+          <div class="divi-lauki">
+            <label class="sr" for="f-no">Cena no</label>
+            <input id="f-no" name="cena_no" type="number" min="0" step="0.01" placeholder="no" value="{{ arg.get('cena_no', '') }}" aria-describedby="fk-cena">
+            <span aria-hidden="true">–</span>
+            <label class="sr" for="f-lidz">Cena līdz</label>
+            <input id="f-lidz" name="cena_lidz" type="number" min="0" step="0.01" placeholder="līdz" value="{{ arg.get('cena_lidz', '') }}" aria-describedby="fk-cena">
+          </div>
+          <p class="lauks__kluda" id="fk-cena">{{ kludas.cena }}</p>
+        </fieldset>
+        <input type="hidden" name="kartot" value="{{ arg.get('kartot', 'nosaukums') }}">
+        <div class="pogas">
+          <button type="submit" class="poga">Atlasīt</button>
+          <a href="/preces" class="poga poga--otra">Notīrīt</a>
+        </div>
+      </form>
+    </details>
+  </aside>
+
+  <section class="rezultati" aria-labelledby="rez-virsraksts">
+    <div class="rezultati__galva">
+      <h1 id="rez-virsraksts">
+        {% if q %}Meklēšanas rezultāti: „{{ q }}”{% elif dati and dati.kategorija %}{{ dati.kategorija.nosaukums }}{% else %}Visas preces{% endif %}
+      </h1>
+      {% if dati %}
+      <form action="/preces" method="get" class="kartosana" data-automatiski>
+        {% for atslega, vertiba in arg.items() if atslega not in ('kartot', 'lapa') %}
+          <input type="hidden" name="{{ atslega }}" value="{{ vertiba }}">
+        {% endfor %}
+        <label for="kartot">Kārtot</label>
+        <select id="kartot" name="kartot">
+          {% for vertiba, nosaukums in kartosana.items() %}
+            <option value="{{ vertiba }}" {% if dati.kartot == vertiba %}selected{% endif %}>{{ nosaukums }}</option>
+          {% endfor %}
+        </select>
+        <noscript><button type="submit" class="poga poga--maza">Kārtot</button></noscript>
+      </form>
+      {% endif %}
+    </div>
+
+    {% if kludas %}
+      <div class="zina zina--kluda" role="alert">
+        <p>Atlasi neizdevās veikt:</p>
+        <ul>{% for k in kludas.values() %}<li>{{ k }}</li>{% endfor %}</ul>
+      </div>
+    {% elif dati.kopa == 0 %}
+      <div class="tukss">
+        <p class="tukss__virsraksts">{{ dati.zina }}</p>
+        <p>Mēģiniet citu meklējamo tekstu vai <a href="/preces">skatiet visas preces</a>.</p>
+      </div>
+    {% else %}
+      <p class="rezultati__skaits">Atrastas {{ dati.kopa }} preces</p>
+      <div class="precu-rezgis">
+        {% for p in dati.preces %}{{ preces_kartite(p) }}{% endfor %}
+      </div>
+
+      {% if dati.lapu_skaits > 1 %}
+      <nav class="lapas" aria-label="Lapas">
+        {% if dati.lapa > 1 %}<a href="{{ lapas_saite(dati.lapa - 1) }}" rel="prev">‹ Iepriekšējā</a>{% endif %}
+        {% for n in range(1, dati.lapu_skaits + 1) %}
+          {% if n == dati.lapa %}<span aria-current="page">{{ n }}</span>
+          {% elif n == 1 or n == dati.lapu_skaits or (n - dati.lapa)|abs <= 2 %}<a href="{{ lapas_saite(n) }}">{{ n }}</a>
+          {% elif (n - dati.lapa)|abs == 3 %}<span class="lapas__izlaists">…</span>{% endif %}
+        {% endfor %}
+        {% if dati.lapa < dati.lapu_skaits %}<a href="{{ lapas_saite(dati.lapa + 1) }}" rel="next">Nākamā ›</a>{% endif %}
+      </nav>
+      {% endif %}
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

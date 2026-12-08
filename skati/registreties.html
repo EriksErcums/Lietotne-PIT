@@ -1,0 +1,55 @@
+{# L06 Reģistrācija (PPA 35. tabula; lauki pēc 19. tabulas; P1.1) #}
+{% extends "pamata.html" %}
+{% from "_makro.html" import lauks %}
+{% block virsraksts %}Reģistrēties{% endblock %}
+
+{% block saturs %}
+<section class="forma-karte forma-karte--plata">
+  <h1>Reģistrēties</h1>
+  <p class="maza-piezime">Ar <span class="obligats">*</span> atzīmētie lauki ir obligāti.</p>
+
+  <form method="post" data-api="/api/lietotaji/registret" data-pec="/pieslegties?registrets=1" novalidate>
+    <p class="formas-zina" data-formas-zina role="alert"></p>
+
+    <fieldset>
+      <legend>Kontaktinformācija</legend>
+      <div class="divi-kolonnas">
+        {{ lauks('vards', 'Vārds', obligats=true, auto='given-name', citi='maxlength="30"') }}
+        {{ lauks('uzvards', 'Uzvārds', obligats=true, auto='family-name', citi='maxlength="30"') }}
+      </div>
+      {{ lauks('epasts', 'E-pasts', tips='email', obligats=true, auto='email', padoms='Kalpos kā lietotājvārds.', citi='maxlength="100"') }}
+      {{ lauks('talrunis', 'Tālrunis', tips='tel', obligats=true, auto='tel', padoms='Formātā +37120000000', citi='maxlength="12" placeholder="+371"') }}
+    </fieldset>
+
+    <fieldset>
+      <legend>Parole</legend>
+      <div class="divi-kolonnas">
+        {{ lauks('parole', 'Parole', tips='password', obligats=true, auto='new-password', padoms='Vismaz 8 simboli, vismaz viens burts un viens cipars.') }}
+        {{ lauks('parole2', 'Atkārtota parole', tips='password', obligats=true, auto='new-password') }}
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Piegādes adrese <span class="maza-piezime">(nav obligāta)</span></legend>
+      {{ lauks('adrese_iela', 'Iela, māja, dzīvoklis', auto='street-address', citi='maxlength="100"') }}
+      <div class="divi-kolonnas">
+        {{ lauks('adrese_pilseta', 'Pilsēta', auto='address-level2', citi='maxlength="50"') }}
+        {{ lauks('adrese_indekss', 'Pasta indekss', auto='postal-code', padoms='Formātā LV-1234', citi='maxlength="7" placeholder="LV-"') }}
+      </div>
+    </fieldset>
+
+    <div class="lauks lauks--rutina">
+      <label>
+        <input type="checkbox" name="piekrisana" value="1" required aria-describedby="k-piekrisana">
+        <span>Piekrītu savu personas datu apstrādei pasūtījumu izpildei <span class="obligats" aria-hidden="true">*</span></span>
+      </label>
+      <p class="lauks__kluda" id="k-piekrisana" data-kluda="piekrisana"></p>
+    </div>
+
+    <button type="submit" class="poga poga--liela poga--plata">Reģistrēties</button>
+  </form>
+  <div class="forma-karte__apaksa">
+    <p>Jau ir konts? <a href="/pieslegties">Pieslēgties</a></p>
+  </div>
+</section>
+{% endblock %}

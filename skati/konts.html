@@ -1,0 +1,97 @@
+{# L11 Mans konts (PPA 35. tabula): mani dati (P1.3), paroles maiņa, pasūtījumu vēsture (P6.3) #}
+{% extends "pamata.html" %}
+{% from "_makro.html" import lauks, statusa_zime %}
+{% block virsraksts %}Mans konts{% endblock %}
+
+{% block saturs %}
+<div class="konta-galva">
+  <h1>Mans konts</h1>
+  <p>Sveiki, {{ lietotajs.vards }}!</p>
+</div>
+
+{% if request.args.get('parole') %}
+  <div class="zina zina--veiksme" role="status">Parole nomainīta.</div>
+{% endif %}
+{% if lietotajs.jamaina_parole %}
+  <div class="zina zina--bridinajums" role="alert">
+    Jūsu kontam ir piešķirta pagaidu parole. Lūdzu, nomainiet to, lai turpinātu darbu.
+  </div>
+{% endif %}
+
+<div class="konts">
+  <nav class="konts__izvelne" aria-label="Konta sadaļas">
+    <a href="#dati">Mani dati</a>
+    <a href="#parole">Paroles maiņa</a>
+    <a href="#vesture">Pasūtījumu vēsture</a>
+  </nav>
+
+  <div class="konts__saturs">
+    <section id="dati" class="panelis" aria-labelledby="dati-virsraksts">
+      <h2 id="dati-virsraksts">Mani dati</h2>
+      <form method="post" data-api="/api/lietotaji/es" data-metode="PATCH" novalidate>
+        <p class="formas-zina" data-formas-zina role="alert"></p>
+        <div class="divi-kolonnas">
+          {{ lauks('vards', 'Vārds', obligats=true, vertiba=lietotajs.vards, auto='given-name', citi='maxlength="30"') }}
+          {{ lauks('uzvards', 'Uzvārds', obligats=true, vertiba=lietotajs.uzvards, auto='family-name', citi='maxlength="30"') }}
+        </div>
+        <div class="divi-kolonnas">
+          {{ lauks('epasts', 'E-pasts', tips='email', obligats=true, vertiba=lietotajs.epasts, auto='email', citi='maxlength="100"') }}
+          {{ lauks('talrunis', 'Tālrunis', tips='tel', obligats=true, vertiba=lietotajs.talrunis, auto='tel', padoms='Formātā +37120000000', citi='maxlength="12"') }}
+        </div>
+        {{ lauks('adrese_iela', 'Iela, māja, dzīvoklis', vertiba=lietotajs.adrese_iela, auto='street-address', citi='maxlength="100"') }}
+        <div class="divi-kolonnas">
+          {{ lauks('adrese_pilseta', 'Pilsēta', vertiba=lietotajs.adrese_pilseta, auto='address-level2', citi='maxlength="50"') }}
+          {{ lauks('adrese_indekss', 'Pasta indekss', vertiba=lietotajs.adrese_indekss, auto='postal-code', padoms='Formātā LV-1234', citi='maxlength="7"') }}
+        </div>
+        <button type="submit" class="poga">Saglabāt</button>
+      </form>
+    </section>
+
+    <section id="parole" class="panelis" aria-labelledby="parole-virsraksts">
+      <h2 id="parole-virsraksts">Paroles maiņa</h2>
+      <form method="post" data-api="/api/lietotaji/parole" data-pec="/konts?parole=1" novalidate>
+        <p class="formas-zina" data-formas-zina role="alert"></p>
+        {{ lauks('pasreizeja_parole', 'Pašreizējā parole', tips='password', obligats=true, auto='current-password') }}
+        <div class="divi-kolonnas">
+          {{ lauks('jauna_parole', 'Jaunā parole', tips='password', obligats=true, auto='new-password', padoms='Vismaz 8 simboli, vismaz viens burts un viens cipars.') }}
+          {{ lauks('jauna_parole2', 'Atkārtota parole', tips='password', obligats=true, auto='new-password') }}
+        </div>
+        <button type="submit" class="poga">Mainīt paroli</button>
+      </form>
+    </section>
+
+    <section id="vesture" class="panelis" aria-labelledby="vesture-virsraksts">
+      <div class="panelis__galva">
+        <h2 id="vesture-virsraksts">Pasūtījumu vēsture</h2>
+        <form action="/konts#vesture" method="get" class="kartosana" data-automatiski>
+          <label for="statuss-filtrs">Statuss</label>
+          <select id="statuss-filtrs" name="statuss">
+            <option value="">Visi</option>
+            {% for st, teksts in statusi.items() %}
+              <option value="{{ st }}" {% if statusa_filtrs == st %}selected{% endif %}>{{ teksts }}</option>
+            {% endfor %}
+          </select>
+          <noscript><button class="poga poga--maza">Atlasīt</button></noscript>
+        </form>
+      </div>
+      {% if pasutijumi %}
+        <ul class="vestures-saraksts">
+          {% for p in pasutijumi %}
+          <li>
+            <a class="vestures-saraksts__numurs" href="/pasutijums/{{ p.numurs }}">{{ p.numurs }}</a>
+            <span class="maza-piezime">{{ p.izveidots | datums }}</span>
+            {{ statusa_zime(p.statuss, p.statuss_teksts) }}
+            <strong class="vestures-saraksts__summa">{{ p.kopsumma | eur }}</strong>
+          </li>
+          {% endfor %}
+        </ul>
+      {% elif statusa_filtrs %}
+        <p class="tukss__virsraksts">Pasūtījumu ar šādu statusu nav</p>
+      {% else %}
+        <p class="tukss__virsraksts">Jums vēl nav pasūtījumu</p>
+        <p><a href="/preces">Apskatīt preces</a></p>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

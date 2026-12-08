@@ -1,0 +1,25 @@
+{# L05 Pieslēgšanās (PPA 35. tabula, P1.2) #}
+{% extends "pamata.html" %}
+{% from "_makro.html" import lauks %}
+{% block virsraksts %}Pieslēgties{% endblock %}
+
+{% block saturs %}
+<section class="forma-karte">
+  <h1>Pieslēgties</h1>
+  {% if request.args.get('registrets') %}
+    <div class="zina zina--veiksme" role="status">Reģistrācija veiksmīga. Lūdzu, pieslēdzieties.</div>
+  {% elif request.args.get('parole') %}
+    <div class="zina zina--veiksme" role="status">Parole nomainīta. Pieslēdzieties ar jauno paroli.</div>
+  {% endif %}
+  <form method="post" data-api="/api/lietotaji/pieslegties" data-pec="{{ atpakal }}" data-pieslegsanas novalidate>
+    <p class="formas-zina" data-formas-zina role="alert"></p>
+    {{ lauks('epasts', 'E-pasts', tips='email', obligats=true, auto='username', citi='maxlength="100"') }}
+    {{ lauks('parole', 'Parole', tips='password', obligats=true, auto='current-password') }}
+    <button type="submit" class="poga poga--liela poga--plata">Pieslēgties</button>
+  </form>
+  <div class="forma-karte__apaksa">
+    <p>Nav konta? <a href="/registreties">Reģistrēties</a></p>
+    <p><a href="/aizmirsta-parole">Aizmirsāt paroli?</a></p>
+  </div>
+</section>
+{% endblock %}

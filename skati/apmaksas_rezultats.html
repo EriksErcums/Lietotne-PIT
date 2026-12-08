@@ -1,0 +1,43 @@
+{# L10 Apmaksas rezultāts (PPA 35. tabula, P5.1-P5.2) #}
+{% extends "pamata.html" %}
+{% block virsraksts %}Apmaksas rezultāts{% endblock %}
+
+{% block saturs %}
+<section class="forma-karte forma-karte--plata rezultata-karte">
+  {% if p.statuss in ('Apmaksāts', 'Nosūtīts', 'Piegādāts') %}
+    <p class="rezultata-ikona rezultata-ikona--ok" aria-hidden="true">✓</p>
+    <h1>Paldies! Apmaksa saņemta</h1>
+    <p>Pasūtījums <strong>{{ p.numurs }}</strong> ir apmaksāts ({{ p.kopsumma | eur }}).
+       Apstiprinājumu nosūtījām uz Jūsu e-pastu.</p>
+  {% elif p.statuss == 'Atcelts' %}
+    <p class="rezultata-ikona rezultata-ikona--kluda" aria-hidden="true">!</p>
+    <h1>Pasūtījums ir atcelts</h1>
+    <p>Pasūtījumu <strong>{{ p.numurs }}</strong> vairs nav iespējams apmaksāt.</p>
+  {% elif nav_pieejama %}
+    <p class="rezultata-ikona rezultata-ikona--kluda" aria-hidden="true">!</p>
+    <h1>Apmaksas pakalpojums pašlaik nav pieejams</h1>
+    <p>Pasūtījums <strong>{{ p.numurs }}</strong> ir saglabāts un gaida apmaksu. Mēģiniet vēlreiz pēc brīža.</p>
+  {% elif pedeja and pedeja.rezultats == 'neveiksmigs' %}
+    <p class="rezultata-ikona rezultata-ikona--kluda" aria-hidden="true">!</p>
+    <h1>Apmaksa neizdevās</h1>
+    <p>Pasūtījums <strong>{{ p.numurs }}</strong> nav apmaksāts. Varat mēģināt vēlreiz vai izvēlēties citu karti.</p>
+  {% elif pedeja and pedeja.rezultats == 'atcelts' %}
+    <p class="rezultata-ikona rezultata-ikona--kluda" aria-hidden="true">!</p>
+    <h1>Apmaksa tika pārtraukta</h1>
+    <p>Pasūtījums <strong>{{ p.numurs }}</strong> joprojām gaida apmaksu.</p>
+  {% else %}
+    <p class="rezultata-ikona" aria-hidden="true">…</p>
+    <h1>Gaidām apmaksas apstiprinājumu</h1>
+    <p>Apmaksas sistēma vēl nav paziņojusi rezultātu pasūtījumam <strong>{{ p.numurs }}</strong>.
+       <a href="{{ request.full_path }}">Atjaunot lapu</a></p>
+  {% endif %}
+
+  <div class="pogas">
+    {% if p.statuss == 'Gaida apmaksu' %}
+      <button type="button" class="poga" data-darbiba-api="/api/pasutijumi/{{ p.numurs }}/apmaksa">Atkārtot apmaksu</button>
+    {% endif %}
+    <a class="poga poga--otra" href="/pasutijums/{{ p.numurs }}">Pasūtījuma detaļas</a>
+    <a class="poga poga--otra" href="/konts#vesture">Mani pasūtījumi</a>
+  </div>
+</section>
+{% endblock %}

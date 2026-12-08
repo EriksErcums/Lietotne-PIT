@@ -1,0 +1,19 @@
+{# L07 Paroles atjaunošana - e-pasta ievade (PPA 35. tabula, P1.5) #}
+{% extends "pamata.html" %}
+{% from "_makro.html" import lauks %}
+{% block virsraksts %}Paroles atjaunošana{% endblock %}
+
+{% block saturs %}
+<section class="forma-karte">
+  <h1>Paroles atjaunošana</h1>
+  <p class="maza-piezime">Ievadiet konta e-pastu - nosūtīsim saiti jaunas paroles izvēlei. Saite derīga 1 stundu.</p>
+  <form method="post" data-api="/api/lietotaji/parole/atjaunot" data-atiestatit novalidate>
+    <p class="formas-zina" data-formas-zina role="alert"></p>
+    {{ lauks('epasts', 'E-pasts', tips='email', obligats=true, auto='email', citi='maxlength="100"') }}
+    <button type="submit" class="poga poga--liela poga--plata">Nosūtīt saiti</button>
+  </form>
+  <div class="forma-karte__apaksa">
+    <p><a href="/pieslegties">Atpakaļ uz pieslēgšanos</a></p>
+  </div>
+</section>
+{% endblock %}

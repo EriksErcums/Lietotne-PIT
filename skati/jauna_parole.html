@@ -1,0 +1,22 @@
+{# L07 Paroles atjaunošana - jaunās paroles ievade (P1.5 3.-4. solis) #}
+{% extends "pamata.html" %}
+{% from "_makro.html" import lauks %}
+{% block virsraksts %}Jauna parole{% endblock %}
+
+{% block saturs %}
+<section class="forma-karte">
+  <h1>Jauna parole</h1>
+  {% if derigs %}
+    <form method="post" data-api="/api/lietotaji/parole/jauna" data-pec="/pieslegties?parole=1" novalidate>
+      <p class="formas-zina" data-formas-zina role="alert"></p>
+      <input type="hidden" name="zetons" value="{{ zetons }}">
+      {{ lauks('parole', 'Jaunā parole', tips='password', obligats=true, auto='new-password', padoms='Vismaz 8 simboli, vismaz viens burts un viens cipars.') }}
+      {{ lauks('parole2', 'Atkārtota parole', tips='password', obligats=true, auto='new-password') }}
+      <button type="submit" class="poga poga--liela poga--plata">Saglabāt paroli</button>
+    </form>
+  {% else %}
+    <div class="zina zina--kluda" role="alert">Saite ir nederīga vai novecojusi. Lūdzu, pieprasiet jaunu.</div>
+    <p><a class="poga" href="/aizmirsta-parole">Pieprasīt jaunu saiti</a></p>
+  {% endif %}
+</section>
+{% endblock %}

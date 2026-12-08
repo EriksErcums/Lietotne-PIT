@@ -1,0 +1,48 @@
+{# L03 Preces kartīte (PPA 35. tabula): attēls, apraksts, cena ar PVN, pieejamība, daudzums #}
+{% extends "pamata.html" %}
+{% from "_makro.html" import attels %}
+{% block virsraksts %}{{ prece.nosaukums }}{% endblock %}
+
+{% block saturs %}
+<nav class="cels" aria-label="Atrašanās vieta">
+  <a href="/">Sākums</a> <span aria-hidden="true">/</span>
+  <a href="/preces?kategorija={{ prece.kategorija.id }}">{{ prece.kategorija.nosaukums }}</a> <span aria-hidden="true">/</span>
+  <span>{{ prece.nosaukums }}</span>
+</nav>
+
+<article class="prece">
+  <div class="prece__attels">{{ attels(prece, 'preces-attels--liels') }}</div>
+
+  <div class="prece__info">
+    <h1>{{ prece.nosaukums }}</h1>
+    <p class="prece__kods">Preces kods: {{ prece.kods }}</p>
+
+    <div class="prece__cena">
+      <p class="cena cena--liela">{{ prece.cena_ar_pvn | eur }}</p>
+      <p class="prece__pvn">bez PVN {{ prece.cena_bez_pvn | eur }} · PVN {{ prece.pvn_likme | likme }}%</p>
+    </div>
+
+    {% if prece.pieejamais_daudzums > 0 %}
+      <p class="pieejamiba pieejamiba--ir">Ir noliktavā · pieejami {{ prece.pieejamais_daudzums }} gab.</p>
+      <form method="post" class="prece__grozs" data-grozs-pievienot>
+        <input type="hidden" name="kods" value="{{ prece.kods }}">
+        <div class="daudzuma-izvele">
+          <label for="prece-daudzums">Daudzums</label>
+          <input id="prece-daudzums" class="daudzums-lauks" name="daudzums" type="number" inputmode="numeric"
+                 min="1" max="{{ [prece.pieejamais_daudzums, 99] | min }}" value="1" required>
+        </div>
+        <button type="submit" class="poga poga--liela">Pievienot grozam</button>
+      </form>
+    {% else %}
+      <p class="pieejamiba pieejamiba--nav">Pašlaik nav noliktavā</p>
+    {% endif %}
+
+    {% if prece.apraksts %}
+      <section class="prece__apraksts">
+        <h2>Apraksts</h2>
+        <p>{{ prece.apraksts }}</p>
+      </section>
+    {% endif %}
+  </div>
+</article>
+{% endblock %}

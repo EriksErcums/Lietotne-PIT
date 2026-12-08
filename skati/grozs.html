@@ -1,0 +1,60 @@
+{# L04 Pirkumu grozs (PPA 35. tabula): rindas ar daudzumu, summas bez PVN, PVN, kopā (P3.2) #}
+{% extends "pamata.html" %}
+{% from "_makro.html" import attels %}
+{% block virsraksts %}Pirkumu grozs{% endblock %}
+
+{% block saturs %}
+<h1>Pirkumu grozs</h1>
+
+<div class="tukss" data-grozs-tukss {% if grozs.rindas %}hidden{% endif %}>
+  <p class="tukss__virsraksts">Jūsu grozs ir tukšs</p>
+  <p><a class="poga" href="/preces">Apskatīt preces</a></p>
+</div>
+
+{% if grozs.rindas %}
+<div class="grozs" data-grozs>
+  <ul class="groza-rindas" aria-label="Preces grozā">
+    {% for r in grozs.rindas %}
+    <li class="groza-rinda" data-rinda="{{ r.kods }}">
+      <a class="groza-rinda__attels" href="/prece/{{ r.kods | urlencode }}" tabindex="-1" aria-hidden="true">
+        {{ attels({'kods': r.kods, 'nosaukums': r.nosaukums, 'attels': none}, 'preces-attels--mazs') }}
+      </a>
+      <div class="groza-rinda__info">
+        <a class="groza-rinda__nosaukums" href="/prece/{{ r.kods | urlencode }}">{{ r.nosaukums }}</a>
+        <p class="groza-rinda__cena">{{ r.cena_ar_pvn | eur }} / gab.</p>
+        {% if not r.pieejams %}
+          <p class="pieejamiba pieejamiba--nav">Prece vairs nav pieejama - lūdzu, izņemiet to.</p>
+        {% elif r.daudzums > r.pieejamais_daudzums %}
+          <p class="pieejamiba pieejamiba--nav">Pieejami tikai {{ r.pieejamais_daudzums }} gab.</p>
+        {% endif %}
+      </div>
+      <div class="daudzuma-vadiba" role="group" aria-label="Daudzums: {{ r.nosaukums }}">
+        <button type="button" class="poga-ikona" data-darbiba="mazak" aria-label="Samazināt daudzumu">−</button>
+        <input class="daudzums-lauks" type="number" min="0" max="99" inputmode="numeric"
+               value="{{ r.daudzums }}" data-daudzums aria-label="Daudzums">
+        <button type="button" class="poga-ikona" data-darbiba="vairak" aria-label="Palielināt daudzumu">+</button>
+      </div>
+      <p class="groza-rinda__summa" data-rindas-summa>{{ r.summa_ar_pvn | eur }}</p>
+      <button type="button" class="saite-poga" data-darbiba="nonemt">Noņemt</button>
+    </li>
+    {% endfor %}
+  </ul>
+
+  <aside class="kopsavilkums" aria-labelledby="kops-virsraksts">
+    <h2 id="kops-virsraksts">Kopsavilkums</h2>
+    <dl>
+      <div><dt>Summa bez PVN</dt><dd data-summa="summa_bez_pvn">{{ grozs.summa_bez_pvn | eur }}</dd></div>
+      <div><dt>PVN</dt><dd data-summa="pvn_summa">{{ grozs.pvn_summa | eur }}</dd></div>
+      <div class="kopsavilkums__kopa"><dt>Kopā ar PVN</dt><dd data-summa="kopsumma_ar_pvn">{{ grozs.kopsumma_ar_pvn | eur }}</dd></div>
+    </dl>
+    <p class="kopsavilkums__piezime">Piegādes izmaksas tiks pieskaitītas pasūtījuma noformēšanā.</p>
+    {% if lietotajs %}
+      <a class="poga poga--liela poga--plata" href="/noformet">Noformēt pasūtījumu</a>
+    {% else %}
+      <a class="poga poga--liela poga--plata" href="/pieslegties?atpakal=/noformet">Noformēt pasūtījumu</a>
+      <p class="kopsavilkums__piezime">Lai noformētu pasūtījumu, jāpieslēdzas. Grozs saglabāsies.</p>
+    {% endif %}
+  </aside>
+</div>
+{% endif %}
+{% endblock %}
